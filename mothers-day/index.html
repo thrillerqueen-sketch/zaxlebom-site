@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" class="no-js">
+<html lang="ru" class="no-js" data-md-mode="archive">
 <head>
 <meta charset="utf-8">
 <!-- Yandex.Metrika counter -->
@@ -23,16 +23,17 @@
 }</script>
 <script>document.documentElement.classList.remove('no-js');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Для самой любимой — День мамы 2026 в пекарне «за Хлебом»</title>
-<meta name="description" content="Праздничная коллекция ко Дню мамы: медовик с малиной, бенто-медовик и набор пирожных Шу. Заказ в приложении «за Хлебом», по телефону и в пекарнях.">
+<title>Архив: Для самой любимой — День мамы 2026 в пекарне «за Хлебом»</title>
+<meta name="description" content="Архив праздничной коллекции ко Дню мамы 2026 в пекарне «за Хлебом». Сезонные предложения и заказы завершены.">
+<meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://zaxlebom.ru/mothers-day/">
 <meta name="theme-color" content="#5a3327">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="за Хлебом">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://zaxlebom.ru/mothers-day/">
-<meta property="og:title" content="Для самой любимой — День мамы 2026">
-<meta property="og:description" content="Медовик, бенто и пирожные Шу к празднику. Заказ в приложении, по телефону и в пекарнях.">
+<meta property="og:title" content="Архив: День мамы 2026 — «за Хлебом»">
+<meta property="og:description" content="Архив праздничной коллекции ко Дню мамы 2026. Сезонные предложения и заказы завершены.">
 <meta property="og:image" content="https://zaxlebom.ru/assets/img/mothers-day-hero-wide-1440.webp">
 <meta property="og:image:width" content="1440">
 <meta property="og:image:height" content="810">
@@ -51,15 +52,18 @@
 <link rel="stylesheet" href="/assets/css/02-hero.css">
 <link rel="stylesheet" href="/assets/css/03-sections.css">
 <link rel="stylesheet" href="/assets/css/04-layout.css">
-<link rel="stylesheet" href="/assets/css/mothers-day.css">
-<link rel="stylesheet" href="/assets/css/mothers-day-responsive.css">
-<!-- Дата переключения режимов продублирована здесь: если JS не выполнится, страница
-     после окончания предзаказа не будет предлагать оформить его. Дату меняем вместе
-     с assets/js/mothers-day.config.js. -->
+<link rel="stylesheet" href="/assets/css/mothers-day.css?v=20261130">
+<link rel="stylesheet" href="/assets/css/mothers-day-responsive.css?v=20261130">
+<!-- Дата архива продублирована здесь, чтобы истёкшие предложения не мигали при загрузке.
+     Дату меняем вместе с assets/js/mothers-day.config.js. -->
 <script>
   (function () {
     var root = document.documentElement;
     var MEDIA = {'preorder': 'preorder', 'showcase': 'showcase'};
+    if (Date.now() >= Date.parse('2026-11-30T00:00:00+03:00')) {
+      root.setAttribute('data-md-mode', 'archive');
+      return;
+    }
     var override = /[?&]mode=(preorder|showcase)\b/.exec(location.search);
     if (override) {
       try { sessionStorage.setItem('zh-md-mode', override[1]); } catch (e) {}
@@ -234,7 +238,7 @@
       <h1 class="md-hero-title">Для самой <span class="md-mark">любимой</span></h1>
     </div>
     <div class="md-hero-side">
-      <p class="md-hero-lead">Праздничная коллекция ко Дню мамы: медовик с малиной, бенто в подарочной коробке и пирожные Шу.</p>
+      <p class="md-hero-lead" data-md-hero-lead>Архив праздничной коллекции ко Дню мамы 2026 года. Предзаказ и продажи завершены.</p>
       <div class="md-hero-actions">
         <span class="md-hero-note" data-md-hero-note>скидка <strong>10%</strong> по промокоду</span>
         <a class="btn btn-solid btn-lg" href="#collection" data-md-hero-cta>Выбрать подарок</a>
@@ -248,17 +252,17 @@
   <div class="wrap">
     <header class="section-head section-head-row">
       <div>
-        <p class="kicker">Праздничная коллекция</p>
-        <h2>Три подарка <span class="accent">ко Дню мамы</span></h2>
+        <p class="kicker">Архив · 2026</p>
+        <h2>Коллекция <span class="accent">ко Дню мамы</span></h2>
       </div>
-      <p class="section-lead">Заказ — в приложении «за Хлебом».</p>
+      <p class="section-lead">Сезонные предложения и заказы завершены.</p>
     </header>
 
     <ul role="list" data-md-products id="products">
       <!-- Карточки собирает mothers-day.js из assets/js/mothers-day.config.js. -->
     </ul>
     <noscript>
-      <p class="md-noscript">Чтобы оформить предзаказ, откройте приложение «за Хлебом», найдите позицию «Предзаказ на…» и напишите дату, время, имя и номер телефона в комментарии к заказу. Позицию и способ получения выберите в приложении. Телефон для заказа — <a href="tel:+78002015777">8 800 201-57-77</a>.</p>
+      <p class="md-noscript">Архив коллекции ко Дню мамы 2026 года. Предзаказ и продажи завершены.</p>
     </noscript>
   </div>
 </section>
@@ -287,7 +291,7 @@
       </div>
     </div>
     <div class="md-promo-card md-sale-card" data-md-sale-info>
-      <p class="md-promo-text" data-md-sale-message>Праздничная коллекция уже поступила в продажу. Можно заказать в приложении, по телефону или прийти и купить с витрины. По-прежнему можно оформить предзаказ на 29 ноября. Для этого следуйте инструкции ниже.</p>
+      <p class="md-promo-text" data-md-sale-message>Архив коллекции ко Дню мамы 2026 года. Предзаказ и продажи завершены.</p>
     </div>
   </div>
 </section>
@@ -467,8 +471,8 @@
 </dialog>
 <noscript><p class="md-noscript">Ссылки на App Store и Google Play работают и без JavaScript.</p></noscript>
 
-<script src="/assets/js/mothers-day.config.js"></script>
-<script src="/assets/js/mothers-day.js" defer></script>
+<script src="/assets/js/mothers-day.config.js?v=20261130"></script>
+<script src="/assets/js/mothers-day.js?v=20261130" defer></script>
 <script>
   /* ?scroll=<id раздела> — открыть страницу сразу у нужного блока. */
   (function () {

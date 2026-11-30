@@ -427,14 +427,14 @@ html[data-md-coming-soon] body.md > #main { flex: 1 0 auto; }
 /* ---------- режимы ----------
    Режим выставляет <html data-md-mode> ещё до первой отрисовки: скрипт в <head> считает
    дату, mothers-day.js уточняет её ещё раз после загрузки. Здесь только внешний вид.
-   Правила пишем явно для каждого режима и полным набором (.md:not([data-md-mode]) — это
-   0,2,0 специфичности: сами по себе .md-collection или .section не перебьют его),
+   Правила пишем явно для каждого режима и полным набором (html:not([data-md-mode]) задаёт
+   исходное состояние только если режим не выставлен),
    поэтому файл можно подключать в любом порядке после mothers-day.css.
    Атрибута нет только при отключённом JS — тогда показываем предзаказ: это безопаснее,
    чем пустая страница без товаров. */
-.md:not([data-md-mode]) .md-collection,
-.md:not([data-md-mode]) .md-promo,
-.md:not([data-md-mode]) .md-howto,
+html:not([data-md-mode]) .md-collection,
+html:not([data-md-mode]) .md-promo,
+html:not([data-md-mode]) .md-howto,
 [data-md-mode="preorder"] .md-collection,
 [data-md-mode="preorder"] .md-promo,
 [data-md-mode="preorder"] .md-howto,
@@ -445,6 +445,13 @@ html[data-md-coming-soon] body.md > #main { flex: 1 0 auto; }
 [data-md-mode="showcase"] .md-promo-card[data-md-promo],
 [data-md-mode="showcase"] .md-howto .md-preorder-promo-step { display: none; }
 [data-md-mode="showcase"] .md-promo-card.md-sale-card { display: grid; }
+
+[data-md-mode="archive"] .md-collection,
+[data-md-mode="archive"] .md-promo { display: block; }
+[data-md-mode="archive"] .md-promo-card[data-md-promo],
+[data-md-mode="archive"] .md-howto,
+[data-md-mode="archive"] .md-alt { display: none; }
+[data-md-mode="archive"] .md-promo-card.md-sale-card { display: grid; }
 
 /* ---------- альтернативные способы ---------- */
 .md-alt { background: var(--cream); }

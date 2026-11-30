@@ -37,6 +37,8 @@
   var MODE_KEY = 'zh-md-mode';
 
   function modeByDate(now) {
+    var archiveAfter = Date.parse(CONFIG.mode.archiveAfter);
+    if (!isNaN(archiveAfter) && now >= archiveAfter) return 'archive';
     var start = Date.parse(CONFIG.mode.preorderStart);
     var end = Date.parse(CONFIG.mode.preorderEnd);
     if (isNaN(start) || isNaN(end)) return 'preorder';
@@ -46,18 +48,21 @@
   }
 
   function setMode(mode) {
-    root.setAttribute('data-md-mode', mode === 'preorder' ? 'preorder' : 'showcase');
+    root.setAttribute('data-md-mode', mode);
   }
 
   var override = /[?&]mode=(preorder|showcase)\b/.exec(window.location.search);
-  if (override) {
+  if (override && modeByDate(Date.now()) !== 'archive') {
     setMode(override[1]);
     storage.set(MODE_KEY, override[1]);
   } else {
     var saved = storage.get(MODE_KEY);
-    setMode(saved === 'preorder' || saved === 'showcase' ? saved : modeByDate(Date.now()));
+    setMode(modeByDate(Date.now()) === 'archive'
+      ? 'archive'
+      : (saved === 'preorder' || saved === 'showcase' ? saved : modeByDate(Date.now())));
   }
   var isShowcase = root.getAttribute('data-md-mode') === 'showcase';
+  var isArchive = root.getAttribute('data-md-mode') === 'archive';
 
   /* Пока вкладка открыта, проверяем режим раз в минуту: в полночь 25 ноября
      предзаказ закрывается без перезагрузки страницы. */
@@ -192,7 +197,7 @@
      нет priceValue или percent, возвращает null — тогда карточка показывает одну
      цену, а не обещает скидку, которую не сможет посчитать. */
   function discountedPrice(product) {
-    if (isShowcase) return null;
+    if (isShowcase || isArchive) return null;
     var value = product.priceValue;
     var percent = CONFIG.promo && CONFIG.promo.percent;
     if (typeof value !== 'number' || value <= 0 || !percent) return null;
@@ -237,6 +242,7 @@
         prices.appendChild(el('span', 'menu-card-price', formatNumber(discounted) + '\u00A0₽'));
         body.appendChild(prices);
       } else {
+        if (isArchive) body.appendChild(el('p', 'menu-card-note', 'Цена на момент акции'));
         body.appendChild(el('p', 'menu-card-price', product.price));
       }
     }
@@ -244,12 +250,14 @@
 
     /* Кнопка не открывает диплинк сразу: сначала показываем окно выбора (приложение
        установлено / скачать в стор). Диплинк лежит в data-атрибуте, окно его подхватит. */
-    var cta = el('button', 'btn btn-solid btn-sm menu-card-cta');
-    cta.type = 'button';
-    cta.setAttribute('data-deeplink', product.deeplink);
-    cta.setAttribute('data-product', product.id);
-    cta.appendChild(el('span', '', 'Заказать в приложении'));
-    body.appendChild(cta);
+    if (!isArchive) {
+      var cta = el('button', 'btn btn-solid btn-sm menu-card-cta');
+      cta.type = 'button';
+      cta.setAttribute('data-deeplink', product.deeplink);
+      cta.setAttribute('data-product', product.id);
+      cta.appendChild(el('span', '', 'Заказать в приложении'));
+      body.appendChild(cta);
+    }
 
     li.appendChild(body);
     return li;
@@ -627,7 +635,9 @@
 
   /* ---------- 7. условия, пекарни и режим витрины ---------- */
   var termsList = doc.querySelector('[data-md-terms]');
-  var terms = isShowcase && CONFIG.showcase ? CONFIG.showcase.terms : CONFIG.terms;
+  var terms = isArchive && CONFIG.archive
+    ? CONFIG.archive.terms
+    : (isShowcase && CONFIG.showcase ? CONFIG.showcase.terms : CONFIG.terms);
   if (termsList && terms) {
     for (var t = 0; t < terms.length; t++) {
       termsList.appendChild(el('li', '', terms[t]));
@@ -658,10 +668,15 @@
   }
 
   var showcase = CONFIG.showcase || {};
+  var archive = CONFIG.archive || {};
   var heroNote = doc.querySelector('[data-md-hero-note]');
-  if (isShowcase && heroNote && showcase.heroNote) heroNote.textContent = showcase.heroNote;
+  if (isArchive && heroNote && archive.heroNote) heroNote.textContent = archive.heroNote;
+  else if (isShowcase && heroNote && showcase.heroNote) heroNote.textContent = showcase.heroNote;
   var saleMessage = doc.querySelector('[data-md-sale-message]');
-  if (isShowcase && saleMessage && showcase.saleMessage) saleMessage.textContent = showcase.saleMessage;
+  if (isArchive && saleMessage && archive.saleMessage) saleMessage.textContent = archive.saleMessage;
+  else if (isShowcase && saleMessage && showcase.saleMessage) saleMessage.textContent = showcase.saleMessage;
+  var heroCta = doc.querySelector('[data-md-hero-cta]');
+  if (isArchive && heroCta) heroCta.hidden = true;
 
   /* ---------- 8. год ---------- */
   var year = doc.getElementById('mdYear');

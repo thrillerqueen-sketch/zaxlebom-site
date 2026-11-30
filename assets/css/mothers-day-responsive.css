@@ -4,9 +4,9 @@
 /* ---------- режимы ----------
    Полная копия правил из mothers-day.css: так порядок подключения файлов на внешний вид
    не влияет и новые правила ниже не могут случайно перебить скрытие блоков. */
-.md:not([data-md-mode]) .md-collection,
-.md:not([data-md-mode]) .md-promo,
-.md:not([data-md-mode]) .md-howto,
+html:not([data-md-mode]) .md-collection,
+html:not([data-md-mode]) .md-promo,
+html:not([data-md-mode]) .md-howto,
 [data-md-mode="preorder"] .md-collection,
 [data-md-mode="preorder"] .md-promo,
 [data-md-mode="preorder"] .md-howto,
@@ -17,6 +17,13 @@
 [data-md-mode="showcase"] .md-promo-card[data-md-promo],
 [data-md-mode="showcase"] .md-howto .md-preorder-promo-step { display: none; }
 [data-md-mode="showcase"] .md-promo-card.md-sale-card { display: grid; }
+
+[data-md-mode="archive"] .md-promo-card[data-md-promo],
+[data-md-mode="archive"] .md-howto,
+[data-md-mode="archive"] .md-alt { display: none; }
+[data-md-mode="archive"] .md-collection,
+[data-md-mode="archive"] .md-promo { display: block; }
+[data-md-mode="archive"] .md-promo-card.md-sale-card { display: grid; }
 
 
 
