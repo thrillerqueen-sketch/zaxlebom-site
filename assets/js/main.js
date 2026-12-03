@@ -301,48 +301,31 @@
   renderStatus();
   window.setInterval(renderStatus, 60 * 1000);
 
-  /* ---------- 10a. запланированная смена текста кампании ----------
-     Слайд задаёт московское время старта и новый текст через data-атрибуты.
-     Обновляем его при загрузке, в момент старта и при возвращении во вкладку. */
-  var campaignTimer = null;
-  function refreshScheduledCampaigns() {
-    if (campaignTimer) {
-      window.clearTimeout(campaignTimer);
-      campaignTimer = null;
+  /* ---------- 10a. New Year hero campaign ----------
+     Stage changes come from new-year-state.js, which runs before the first paint. */
+  function renderNewYearHero(stage) {
+    var slide = doc.querySelector('[data-ny-home-campaign]');
+    if (!slide) return;
+
+    slide.hidden = stage === 'archive';
+    var copies = slide.querySelectorAll('[data-ny-copy]');
+    for (var i = 0; i < copies.length; i++) {
+      var value = copies[i].getAttribute('data-ny-copy-' + stage);
+      if (value) copies[i].textContent = value;
     }
 
-    var schedules = doc.querySelectorAll('[data-campaign-start]');
-    var now = Date.now();
-    var nextStart = Infinity;
-    var previewAfter = /[?&]campaign=showcase\b/.test(window.location.search);
-    for (var c = 0; c < schedules.length; c++) {
-      var slide = schedules[c];
-      var start = Date.parse(slide.getAttribute('data-campaign-start'));
-      if (isNaN(start)) {
-        console.error('Invalid campaign start date:', slide.getAttribute('data-campaign-start'));
-        continue;
-      }
-      if (start > now && !previewAfter) {
-        if (start < nextStart) nextStart = start;
-        continue;
-      }
-
-      slide.classList.add('is-campaign-live');
-      var copy = slide.querySelectorAll('[data-campaign-after]');
-      for (var i = 0; i < copy.length; i++) {
-        copy[i].textContent = copy[i].getAttribute('data-campaign-after');
-      }
-      var hidden = slide.querySelectorAll('[data-campaign-hide-after]');
-      for (var h = 0; h < hidden.length; h++) hidden[h].hidden = true;
+    var link = slide.querySelector('[data-ny-home-link]');
+    if (link) {
+      var href = link.getAttribute('data-ny-href-' + stage);
+      if (href) link.href = href;
     }
 
-    if (nextStart !== Infinity) {
-      campaignTimer = window.setTimeout(refreshScheduledCampaigns, nextStart - Date.now());
-    }
+    var dot = doc.querySelector('[data-ny-home-dot]');
+    if (dot) dot.hidden = slide.hidden;
   }
-  refreshScheduledCampaigns();
-  doc.addEventListener('visibilitychange', function () {
-    if (!doc.hidden) refreshScheduledCampaigns();
+  renderNewYearHero(window.ZH_NEW_YEAR_STAGE || 'soon');
+  doc.addEventListener('zh:ny-stage-change', function (event) {
+    renderNewYearHero(event.detail.stage);
   });
 
   /* ---------- 11. hero carousel ----------
@@ -352,27 +335,43 @@
   var carousel = doc.querySelector('[data-carousel]');
   if (carousel) {
     var slidesTrack = carousel.querySelector('.hero-slides');
-    var slides = carousel.querySelectorAll('.hero-slide');
-    var dots = carousel.querySelectorAll('.hero-dot');
+    var allSlides = carousel.querySelectorAll('.hero-slide');
+    var allDots = carousel.querySelectorAll('.hero-dot');
+    var slides = [];
+    var dots = [];
     var slideIndex = 0;
     var autoTimer = null;
     var AUTOPLAY = 6500;
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    function visibleItems(items) {
+      var visible = [];
+      for (var i = 0; i < items.length; i++) {
+        if (!items[i].hidden) visible.push(items[i]);
+      }
+      return visible;
+    }
+
     function showSlide(n) {
+      slides = visibleItems(allSlides);
+      dots = visibleItems(allDots);
       if (!slides.length || !slidesTrack) return;
       slideIndex = (n + slides.length) % slides.length;
       slidesTrack.style.transform = 'translateX(-' + (slideIndex * 100) + '%)';
-      for (var i = 0; i < slides.length; i++) {
-        var on = i === slideIndex;
-        slides[i].classList.toggle('is-active', on);
-        slides[i].setAttribute('aria-hidden', on ? 'false' : 'true');
-        if (on) { slides[i].removeAttribute('inert'); } else { slides[i].setAttribute('inert', ''); }
+      for (var i = 0; i < allSlides.length; i++) {
+        var on = slides[slideIndex] === allSlides[i];
+        allSlides[i].classList.toggle('is-active', on);
+        allSlides[i].setAttribute('aria-hidden', on ? 'false' : 'true');
+        var visibleIndex = slides.indexOf(allSlides[i]);
+        if (visibleIndex !== -1) {
+          allSlides[i].setAttribute('aria-label', (visibleIndex + 1) + ' из ' + slides.length);
+        }
+        if (on) { allSlides[i].removeAttribute('inert'); } else { allSlides[i].setAttribute('inert', ''); }
       }
-      for (var j = 0; j < dots.length; j++) {
-        var cur = j === slideIndex;
-        dots[j].classList.toggle('is-active', cur);
-        if (cur) { dots[j].setAttribute('aria-current', 'true'); } else { dots[j].removeAttribute('aria-current'); }
+      for (var j = 0; j < allDots.length; j++) {
+        var cur = dots[slideIndex] === allDots[j];
+        allDots[j].classList.toggle('is-active', cur);
+        if (cur) { allDots[j].setAttribute('aria-current', 'true'); } else { allDots[j].removeAttribute('aria-current'); }
       }
     }
     function stopAuto() { if (autoTimer) { window.clearInterval(autoTimer); autoTimer = null; } }
@@ -381,12 +380,22 @@
       stopAuto();
       autoTimer = window.setInterval(function () { showSlide(slideIndex + 1); }, AUTOPLAY);
     }
+    function refreshSlides() {
+      stopAuto();
+      showSlide(Math.min(slideIndex, visibleItems(allSlides).length - 1));
+      startAuto();
+    }
 
-    for (var di = 0; di < dots.length; di++) {
+    for (var di = 0; di < allDots.length; di++) {
       (function (n) {
-        dots[n].addEventListener('click', function () { showSlide(n); startAuto(); });
+        allDots[n].addEventListener('click', function () {
+          var visibleDots = visibleItems(allDots);
+          showSlide(visibleDots.indexOf(allDots[n]));
+          startAuto();
+        });
       })(di);
     }
+    doc.addEventListener('zh:ny-stage-change', refreshSlides);
     carousel.addEventListener('focusin', stopAuto);
     carousel.addEventListener('focusout', function (e) {
       if (!e.relatedTarget || !carousel.contains(e.relatedTarget)) startAuto();

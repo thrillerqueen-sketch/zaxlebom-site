@@ -227,6 +227,9 @@
   width: 100%;
   min-width: 0;
 }
+.hero-slide[hidden],
+.hero-dot[hidden],
+.no-js [data-ny-home-campaign] { display: none !important; }
 
 /* the Mother's Day cover is a different crop: keep the cake centred */
 .heroA-photo--md { object-position: 50% 42%; }

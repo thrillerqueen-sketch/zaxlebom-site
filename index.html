@@ -16,7 +16,7 @@
 <noscript><div><img src="https://mc.yandex.ru/watch/114211356" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->
 <script>document.documentElement.classList.remove('no-js');</script>
-<script>if (/[?&]campaign=showcase\b/.test(location.search)) document.write('<meta name="robots" content="noindex">');</script>
+<script src="/assets/js/new-year-state.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>за Хлебом — уютная пекарня в Тельмана и Колпино</title>
 <meta name="description" content="Свежий хлеб, торты и кофе — заказывайте в приложении «за Хлебом». Две пекарни: Тельмана, Октябрьская 5 и Колпино, Ленина 22. Доставка и самовывоз.">
@@ -242,27 +242,60 @@
      Keep one block and delete the other two once a variant is picked. -->
 
 <!-- HERO A — full-bleed photo, headline underneath, letterhead alignment -->
-<!-- HERO A — постоянная история пекарни -->
-<section class="hero" id="hero-a" aria-label="Главное">
-  <figure class="heroA-figure">
-    <img class="heroA-photo" src="/assets/img/photo-hero-wide-1440.webp"
-         srcset="/assets/img/photo-hero-wide-640.webp 640w, /assets/img/photo-hero-wide-960.webp 960w, /assets/img/photo-hero-wide-1440.webp 1440w, /assets/img/photo-hero-wide-1920.webp 1920w"
-         sizes="100vw" alt="Гости за столом с латте-артом, десертами и кофе в пекарне «за Хлебом»" width="1440" height="810"
-         fetchpriority="high" decoding="async">
-    <figcaption>Тельмана и Колпино · каждый день с 8:00 до 21:00</figcaption>
-  </figure>
-  <div class="wrap heroA-copy">
-    <div class="heroA-head">
-      <h1 class="heroA-title"><span class="heroA-line">Твоя уютная</span>
-        <span class="heroA-line heroA-line-2"><span class="heroA-mark">пекарня</span></span></h1>
-    </div>
-    <div class="heroA-side">
-      <div class="heroA-lead">
-        <p>«за Хлебом» — твоя уютная пекарня с колпинским характером. Мы уже 12 лет рядом и стремимся сделать место, где живем, ещё лучше.</p>
-        <p>Для нас «за Хлебом» — это пространство, где можно сделать перерыв, побыть с друзьями или наедине с собой и выпить отличный кофе. Мы готовим авторские десерты и торты, свежую выпечку, и строго следим за чистым вкусом продукта. Наш главный девиз: меньше сахара, ещё меньше сахара!
-</p>
+<!-- HERO A — evergreen bakery story and the New Year campaign -->
+<section class="hero hero-carousel" id="hero-a" data-carousel aria-roledescription="carousel" aria-label="Главное">
+  <div class="hero-slides">
+    <div class="hero-slide is-active" role="group" aria-roledescription="slide" aria-label="1 из 2">
+      <figure class="heroA-figure">
+        <img class="heroA-photo" src="/assets/img/photo-hero-wide-1440.webp"
+             srcset="/assets/img/photo-hero-wide-640.webp 640w, /assets/img/photo-hero-wide-960.webp 960w, /assets/img/photo-hero-wide-1440.webp 1440w, /assets/img/photo-hero-wide-1920.webp 1920w"
+             sizes="100vw" alt="Гости за столом с латте-артом, десертами и кофе в пекарне «за Хлебом»" width="1440" height="810"
+             fetchpriority="high" decoding="async">
+        <figcaption>Тельмана и Колпино · каждый день с 8:00 до 21:00</figcaption>
+      </figure>
+      <div class="wrap heroA-copy">
+        <div class="heroA-head">
+          <h1 class="heroA-title"><span class="heroA-line">Твоя уютная</span>
+            <span class="heroA-line heroA-line-2"><span class="heroA-mark">пекарня</span></span></h1>
+        </div>
+        <div class="heroA-side">
+          <div class="heroA-lead">
+            <p>«за Хлебом» — твоя уютная пекарня с колпинским характером. Мы уже 12 лет рядом и стремимся сделать место, где живем, ещё лучше.</p>
+            <p>Для нас «за Хлебом» — это пространство, где можно сделать перерыв, побыть с друзьями или наедине с собой и выпить отличный кофе. Мы готовим авторские десерты и торты, свежую выпечку, и строго следим за чистым вкусом продукта. Наш главный девиз: меньше сахара, ещё меньше сахара!</p>
+          </div>
+        </div>
       </div>
     </div>
+
+    <div class="hero-slide" role="group" aria-roledescription="slide" aria-label="2 из 2" aria-hidden="true" data-ny-home-campaign inert>
+      <figure class="heroA-figure">
+        <img class="heroA-photo" src="/assets/img/new-year-cover-1440.webp"
+             srcset="/assets/img/new-year-cover-960.webp 960w, /assets/img/new-year-cover-1440.webp 1440w, /assets/img/new-year-cover-1920.webp 1920w"
+             sizes="100vw" alt="Новогодняя коллекция пекарни «за Хлебом»" width="1440" height="960"
+             loading="lazy" decoding="async">
+        <figcaption>Новогоднее предложение · 2026–2027</figcaption>
+      </figure>
+      <div class="wrap heroA-copy">
+        <div class="heroA-head">
+          <p class="kicker" data-ny-copy data-ny-copy-soon="Скоро" data-ny-copy-early="Новогоднее предложение" data-ny-copy-regular="Новогодние заказы">Скоро</p>
+          <h2 class="heroA-title">Новогоднее настроение <span class="heroA-line">от «За Хлебом»</span></h2>
+        </div>
+        <div class="heroA-side">
+          <div class="heroA-lead">
+            <p data-ny-copy data-ny-copy-soon="Скоро откроем предзаказ на новогоднюю коллекцию." data-ny-copy-early="Закажите до 20 декабря на любую доступную дату с 21 декабря и получите скидку 10%." data-ny-copy-regular="Выбирайте праздничные десерты и подарки для заказа до 7 января.">Скоро откроем предзаказ на новогоднюю коллекцию.</p>
+          </div>
+          <div class="heroA-actions">
+            <a class="btn btn-solid btn-lg" href="/new-year/" data-ny-home-link
+               data-ny-copy data-ny-copy-soon="Скоро на сайте" data-ny-copy-early="Выбрать новогодние предложения" data-ny-copy-regular="Оформить заказ"
+               data-ny-href-soon="/new-year/" data-ny-href-early="/new-year/#order" data-ny-href-regular="/new-year/#order">Скоро на сайте</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-dots">
+    <button class="hero-dot is-active" type="button" aria-label="Слайд 1: пекарня" aria-current="true"></button>
+    <button class="hero-dot" type="button" aria-label="Слайд 2: новогоднее предложение" aria-current="false" data-ny-home-dot></button>
   </div>
 </section>
 
