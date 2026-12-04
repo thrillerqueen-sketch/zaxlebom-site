@@ -348,40 +348,39 @@
     <p class="ny-wizard-progress" data-ny-wizard-progress>Шаг 1 из 2</p>
 
     <section class="ny-wizard-step" data-ny-step="0" aria-labelledby="nyWizardPickupTitle">
-      <h3 id="nyWizardPickupTitle">Способ получения</h3>
-      <div class="ny-chips" data-ny-pickup-options></div>
-      <div class="ny-wizard-controls">
-        <button class="btn btn-solid btn-sm" type="button" data-ny-wizard-next>Выбрать дату</button>
-        <a class="btn btn-solid btn-sm" href="#" target="_blank" rel="noopener" data-ny-vk-link data-ny-wizard-send hidden>Заказать ВКонтакте</a>
+      <div class="ny-wizard-skip">
+        <a href="#" target="_blank" rel="noopener" data-ny-wizard-skip data-ny-vk-link>Пропустить</a>
       </div>
+      <h3 id="nyWizardPickupTitle">Выберите способ получения</h3>
+      <div class="ny-chips" data-ny-pickup-options></div>
     </section>
 
     <section class="ny-wizard-step" data-ny-step="1" aria-labelledby="nyWizardDateTitle" hidden>
-      <h3 id="nyWizardDateTitle">Дата и время</h3>
-      <label class="ny-form-field">
-        <span>Дата получения</span>
-        <select data-ny-wizard-date>
-          <option value="">Не выбрана</option>
-        </select>
-      </label>
-      <label class="ny-form-field">
-        <span>Удобное время <span class="ny-optional">(по желанию)</span></span>
-        <select class="ny-time-select" data-ny-time-wizard disabled>
-          <option value="">Сначала выберите дату</option>
-        </select>
-      </label>
-      <p class="ny-form-note">Выбранную дату можно увидеть и изменить в календаре на странице. Время подтвердит администратор.</p>
-      <div class="ny-wizard-controls">
-        <button class="btn btn-brand btn-sm" type="button" data-ny-wizard-previous>Назад</button>
-        <a class="btn btn-solid btn-sm" href="#" target="_blank" rel="noopener" data-ny-vk-link data-ny-wizard-send>Заказать ВКонтакте</a>
+      <h3 id="nyWizardDateTitle" data-ny-wizard-date-title>Выберите дату получения</h3>
+      <div data-ny-wizard-date-fields>
+        <label class="ny-form-field">
+          <span>Дата получения</span>
+          <select data-ny-wizard-date>
+            <option value="">Не выбрана</option>
+          </select>
+        </label>
+        <label class="ny-form-field">
+          <span>Удобное время <span class="ny-optional">(по желанию)</span></span>
+          <select class="ny-time-select" data-ny-time-wizard disabled>
+            <option value="">Сначала выберите дату</option>
+          </select>
+        </label>
+        <p class="ny-form-note">Время подтвердит администратор.</p>
+      </div>
+      <p class="ny-wizard-date-summary" data-ny-wizard-date-summary hidden></p>
+      <div class="ny-vk-message-panel">
+        <p class="ny-vk-instruction">Скопируйте этот текст и вставьте в диалог с менеджером пекарни для экономии времени.</p>
+        <p class="ny-generated-message" data-ny-message aria-live="polite"></p>
+        <button class="btn btn-brand btn-sm" type="button" data-ny-copy-message>Скопировать текст</button>
+        <p class="ny-vk-status" data-ny-vk-status role="status" aria-live="polite" hidden></p>
+        <a class="btn btn-solid btn-sm" href="#" target="_blank" rel="noopener" data-ny-vk-link>Заказать ВКонтакте</a>
       </div>
     </section>
-    <div class="ny-vk-message-panel">
-      <p class="ny-vk-instruction">Скопируйте этот текст и вставьте в диалог с менеджером пекарни для экономии времени.</p>
-      <p class="ny-generated-message" data-ny-message aria-live="polite"></p>
-      <button class="btn btn-brand btn-sm" type="button" data-ny-copy-message>Скопировать текст</button>
-      <p class="ny-vk-status" data-ny-vk-status role="status" aria-live="polite" hidden></p>
-    </div>
   </div>
 </dialog>
 

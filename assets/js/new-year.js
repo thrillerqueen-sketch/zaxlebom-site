@@ -21,6 +21,10 @@
   var inlineTimeInput = doc.querySelector('[data-ny-time-inline]');
   var wizardTimeInput = doc.querySelector('[data-ny-time-wizard]');
   var wizardDateSelect = doc.querySelector('[data-ny-wizard-date]');
+  var wizardDateTitle = doc.querySelector('[data-ny-wizard-date-title]');
+  var wizardDateFields = doc.querySelector('[data-ny-wizard-date-fields]');
+  var wizardDateSummary = doc.querySelector('[data-ny-wizard-date-summary]');
+  var wizardDateWasPreselected = false;
   var productDialog = doc.getElementById('nyProductOrderDialog');
   var productDialogTitle = doc.querySelector('[data-ny-dialog-product]');
   var productDialogVk = doc.querySelector('[data-ny-product-vk]');
@@ -86,7 +90,7 @@
     var message = details.length
       ? 'Здравствуйте! Хочу оформить новогодний предзаказ: ' + details.join(', ') + '.'
       : 'Здравствуйте! Хочу оформить новогодний предзаказ.';
-    if (stage === 'early') message += ' Промокод: ' + promoCode;
+    if (stage === 'early' || options.includePromo) message += ' Промокод: ' + promoCode;
     return message;
   }
 
@@ -496,8 +500,25 @@
         ? 'Крайнее время выдачи заказа ' + dateLabel(selectedDate) + ' — ' + cutoffFor(selectedDate) + '.'
         : 'Выберите доступную дату — крайнее время выдачи появится здесь.';
     }
-    updateWizardActions();
+    updateWizardDateSelection();
     updateOrderMessage();
+  }
+
+  function updateWizardDateSelection() {
+    var hasPreselectedDate = wizardDateWasPreselected && Boolean(selectedDate);
+    if (wizardDateFields) wizardDateFields.hidden = hasPreselectedDate;
+    if (wizardDateSummary) {
+      wizardDateSummary.hidden = !hasPreselectedDate;
+      wizardDateSummary.textContent = hasPreselectedDate
+        ? 'Вы уже выбрали: ' + dateLabel(selectedDate) +
+          (selectedTime ? ', время — ' + selectedTime : '') + '.'
+        : '';
+    }
+    if (wizardDateTitle) {
+      wizardDateTitle.textContent = hasPreselectedDate
+        ? 'Дата уже выбрана'
+        : 'Выберите дату получения';
+    }
   }
 
   function updateOrderMessage() {
@@ -513,6 +534,7 @@
       time: selectedTime
     };
     var orderUrl = vkUrl();
+    orderOptions.includePromo = true;
     var message = makeMessage(orderOptions);
     var messagePreview = doc.querySelector('[data-ny-message]');
     if (messagePreview) messagePreview.textContent = message;
@@ -531,7 +553,6 @@
       }));
     }
     updatePhonePromo();
-    updateWizardActions();
   }
 
   function setupOrderBuilder() {
@@ -643,22 +664,7 @@
     for (var i = 0; i < wizardStepNodes.length; i++) {
       wizardStepNodes[i].hidden = i !== currentWizardStep;
     }
-    if (wizardProgress) {
-      var total = currentWizardStep === 0 && selectedDate ? 1 : wizardStepNodes.length;
-      wizardProgress.textContent = 'Шаг ' + (currentWizardStep + 1) + ' из ' + total;
-    }
-  }
-
-  function updateWizardActions() {
-    if (!wizardDialog) return;
-    var needsDate = !selectedDate;
-    var nextButton = wizardDialog.querySelector('[data-ny-wizard-next]');
-    var firstStepSend = wizardDialog.querySelector('[data-ny-step="0"] [data-ny-wizard-send]');
-    if (nextButton) nextButton.hidden = !needsDate;
-    if (firstStepSend) firstStepSend.hidden = needsDate;
-    if (wizardProgress && currentWizardStep === 0) {
-      wizardProgress.textContent = 'Шаг 1 из ' + (needsDate ? '2' : '1');
-    }
+    if (wizardProgress) wizardProgress.textContent = 'Шаг ' + (currentWizardStep + 1) + ' из 2';
   }
 
   function setupWizardDialog() {
@@ -666,22 +672,15 @@
     setupDialogClose(wizardDialog, '[data-ny-close-wizard]');
     var openButton = doc.querySelector('[data-ny-open-wizard]');
     if (openButton) openButton.addEventListener('click', function () {
+      wizardDateWasPreselected = Boolean(selectedDate);
+      updateWizardDateSelection();
       showWizardStep(0);
-      updateWizardActions();
       showDialog(wizardDialog);
     });
-    var nextButtons = wizardDialog.querySelectorAll('[data-ny-wizard-next]');
-    for (var n = 0; n < nextButtons.length; n++) {
-      nextButtons[n].addEventListener('click', function () {
-        showWizardStep(currentWizardStep + 1);
-      });
-    }
-    var previousButtons = wizardDialog.querySelectorAll('[data-ny-wizard-previous]');
-    for (var p = 0; p < previousButtons.length; p++) {
-      previousButtons[p].addEventListener('click', function () {
-        showWizardStep(currentWizardStep - 1);
-      });
-    }
+    var pickupOptionsNode = wizardDialog.querySelector('[data-ny-pickup-options]');
+    if (pickupOptionsNode) pickupOptionsNode.addEventListener('click', function (event) {
+      if (event.target.closest('[data-ny-pickup]')) showWizardStep(1);
+    });
   }
 
   function updateStage(nextStage) {
@@ -846,6 +845,27 @@
     window.addEventListener('resize', updateCallBar, { passive: true });
   }
 
+  function setupPhoneIcons() {
+    var links = doc.querySelectorAll('.ny-phone-orders a, .ny-dialog-actions a, .ny-call-options a');
+    for (var i = 0; i < links.length; i++) {
+      var icon = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      icon.setAttribute('viewBox', '0 0 24 24');
+      icon.setAttribute('width', '18');
+      icon.setAttribute('height', '18');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.setAttribute('focusable', 'false');
+      var path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', 'M6.6 3.8 9 3.3l2.1 4.9-1.6 1.4a15 15 0 0 0 4.9 4.9l1.4-1.6 4.9 2.1-.5 2.4a2 2 0 0 1-2.2 1.6A16.5 16.5 0 0 1 4.9 6a2 2 0 0 1 1.7-2.2Z');
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'currentColor');
+      path.setAttribute('stroke-width', '1.8');
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+      icon.appendChild(path);
+      links[i].insertBefore(icon, links[i].firstChild);
+    }
+  }
+
   renderProducts();
   renderPickupChips();
   renderCalendar();
@@ -856,6 +876,7 @@
   setupWizardDialog();
   setupVkMessageFallback();
   setupCallBar();
+  setupPhoneIcons();
   updateStage(stage);
   doc.addEventListener('zh:ny-stage-change', function (event) {
     updateStage(event.detail.stage);
