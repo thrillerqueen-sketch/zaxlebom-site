@@ -45,9 +45,9 @@
     var socialTitle = document.querySelector('meta[property="og:title"]');
     var socialDescription = document.querySelector('meta[property="og:description"]');
     if (stage === 'archive') {
-      if (title) title.textContent = 'Архив: Новогоднее настроение 2026–2027 — «За Хлебом»';
-      if (description) description.content = 'Архив новогодней коллекции пекарни «За Хлебом» 2026–2027. Предзаказ и праздничные продажи завершены.';
-      if (socialTitle) socialTitle.content = 'Архив: Новогоднее предложение 2026–2027 — «За Хлебом»';
+      if (title) title.textContent = 'Архив: Новогоднее настроение 2026–2027 — «за Хлебом»';
+      if (description) description.content = 'Архив новогодней коллекции пекарни «за Хлебом» 2026–2027. Предзаказ и праздничные продажи завершены.';
+      if (socialTitle) socialTitle.content = 'Архив: Новогоднее предложение 2026–2027 — «за Хлебом»';
       if (socialDescription) socialDescription.content = 'Предзаказ и праздничные продажи новогодней коллекции завершены.';
     }
   }

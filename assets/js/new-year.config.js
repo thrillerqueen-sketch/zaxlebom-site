@@ -1,4 +1,13 @@
 window.ZH_NEW_YEAR = {
+  metrika: {
+    id: 114211356,
+    goals: {
+      preorderMenuOpen: 'ny_preorder_menu_open',
+      phoneClick: 'ny_phone_click',
+      vkClick: 'ny_vk_click',
+      dateSelect: 'ny_date_select'
+    }
+  },
   dates: {
     earlyStart: '2026-12-07T00:00:00+03:00',
     regularStart: '2026-12-21T00:00:00+03:00',
@@ -49,6 +58,7 @@ window.ZH_NEW_YEAR = {
           priceValue: 1800,
           weight: '1 000 г',
           image: 'new-year-yogurt',
+          detailImages: ['new-year-yogurt-detail-1', 'new-year-yogurt-detail-2'],
           alt: 'Йогуртовый торт с клубникой и декором в виде ёлочки',
           description: [
             'Воздушный ванильный бисквит, нежный йогуртовый крем с натуральными сливками и сочной клубникой.',
@@ -62,6 +72,7 @@ window.ZH_NEW_YEAR = {
           priceValue: 1800,
           weight: '1 000 г',
           image: 'new-year-smetannik',
+          detailImages: ['new-year-smetannik-detail-1', 'new-year-smetannik-detail-2'],
           alt: 'Новогодний сметанник с декором в виде курантов',
           description: [
             'Сочный мраморный ванильно-шоколадный бисквит и нежный сметанный крем с натуральными сливками.',
@@ -75,6 +86,7 @@ window.ZH_NEW_YEAR = {
           priceValue: 900,
           weight: '290 г',
           image: 'new-year-ekler',
+          detailImages: ['new-year-ekler-detail-1', 'new-year-ekler-detail-2'],
           alt: 'Пять новогодних эклеров в красном и белом оформлении',
           description: [
             'Набор ярких эклеров (3 красных и 2 белых) в новогоднем дизайне с начинкой из нежного сливочно-сырного крема и яркого клюквенного конфи.',
@@ -88,6 +100,7 @@ window.ZH_NEW_YEAR = {
           priceValue: 800,
           weight: '350 г',
           image: 'new-year-keks',
+          detailImages: ['new-year-keks-detail-1', 'new-year-keks-detail-2'],
           alt: 'Рождественский кекс в праздничной упаковке',
           description: [
             'Ароматный кекс на сливочном масле с грецким орехом, вяленой клюквой и пряностями (имбирь, корица, мускатный орех), покрытый нежной сливочной помадкой.',
@@ -107,7 +120,8 @@ window.ZH_NEW_YEAR = {
           title: 'Подарочный набор «Знак внимания»',
           price: '650 ₽',
           priceValue: 650,
-          image: 'new-year-presents',
+          image: 'new-year-present-s',
+          giftContentsImage: 'new-year-present-s-inside',
           alt: 'Подарочный набор «Знак внимания»',
           gift: true,
           composition: [
@@ -123,7 +137,8 @@ window.ZH_NEW_YEAR = {
           title: 'Подарочный набор «Комплимент»',
           price: '810 ₽',
           priceValue: 810,
-          image: 'new-year-presents',
+          image: 'new-year-present-m',
+          giftContentsImage: 'new-year-present-m-inside',
           alt: 'Подарочный набор «Комплимент»',
           gift: true,
           composition: [
@@ -161,6 +176,7 @@ window.ZH_NEW_YEAR = {
       icon: '',
       leadEarly: 'Можно заказать со скидкой 10% как отдельно, так и добавить к любому заказу. Идеальный вариант для детей и коллективных поздравлений в детских садах и школах!',
       leadRegular: 'Можно заказать отдельно или добавить к любому заказу. Идеальный вариант для детей и коллективных поздравлений в детских садах и школах!',
+      leadArchive: 'Сладкие комплименты входили в новогоднюю коллекцию. Их можно было заказать отдельно или добавить к праздничному заказу.',
       products: [
         {
           id: 'goat',
@@ -169,6 +185,7 @@ window.ZH_NEW_YEAR = {
           priceValue: 280,
           weight: '55 г',
           image: 'new-year-kozochka',
+          detailImages: ['new-year-kozochka-detail-1', 'new-year-kozochka-detail-2'],
           alt: 'Имбирный пряник в виде козочки — символа года',
           description: [
             'Ароматный имбирный пряник ручной работы с натуральным мёдом, корицей и мускатным орехом.',
@@ -182,6 +199,7 @@ window.ZH_NEW_YEAR = {
           priceValue: 270,
           weight: '100 г',
           image: 'new-year-retro-gingerbread',
+          detailImages: ['new-year-retro-gingerbread-detail-1', 'new-year-retro-gingerbread-detail-2'],
           alt: 'Три винтажных имбирных пряника в виде ёлочных игрушек',
           description: [
             'Три фигурных имбирных пряника ручной работы в виде винтажных ёлочных игрушек с натуральным мёдом, корицей и мускатным орехом.',
@@ -192,7 +210,7 @@ window.ZH_NEW_YEAR = {
     }
   ],
   certificate: {
-    title: 'Подарочный сертификат «За Хлебом»',
-    note: 'Любой заказ можно дополнить подарочным сертификатом номиналом от 500 ₽ с шагом 500 ₽. На сертификат скидка не действует.'
+    title: 'Подарочный сертификат «за Хлебом»',
+    note: 'Любой подарочный набор и любой заказ можно дополнить подарочным сертификатом «за Хлебом». Выберите подходящий номинал, кратный 500 ₽.'
   }
 };

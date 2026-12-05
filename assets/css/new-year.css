@@ -32,6 +32,12 @@
 .ny-call-bar[hidden] { display: none; }
 .ny-call-bar.is-visible { transform: translateY(0); opacity: 1; }
 .ny-call-bar.is-expanded { max-height: 320px; }
+.ny-call-bar.is-forced {
+  display: flex;
+  right: 24px;
+  left: auto;
+  width: min(440px, calc(100vw - 48px));
+}
 .ny-call-toggle {
   display: flex;
   align-items: center;
@@ -129,9 +135,22 @@
   91% { opacity: .4; transform: scale(.72) rotate(50deg); }
   97%, 100% { opacity: 0; transform: scale(.2) rotate(48deg); }
 }
-.ny-call-chevron { margin-left: auto; transition: transform .2s ease; }
-.ny-call-bar.is-expanded .ny-call-chevron { transform: rotate(180deg); }
-.ny-call-options { display: grid; gap: 8px; padding: 10px 2px 2px; }
+.ny-call-chevron {
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  margin-left: auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(225deg);
+  transition: transform .2s ease;
+}
+.ny-call-bar.is-expanded .ny-call-chevron { transform: rotate(45deg); }
+.ny-header-order-toggle .ny-call-chevron { transform: rotate(45deg); }
+.ny-header-order-toggle[aria-expanded="true"] .ny-call-chevron { transform: rotate(225deg); }
+.ny-call-options { display: grid; gap: 8px; padding: 10px 2px 10px; }
 .ny-call-options a {
   display: flex;
   align-items: center;
@@ -145,8 +164,9 @@
   text-align: center;
   text-decoration: none;
 }
+.ny-call-options a svg { flex: 0 0 auto; }
 .ny-call-promo {
-  margin: 2px 4px 0;
+  margin: 2px 4px 7px;
   color: var(--muted);
   font-size: var(--t-small);
   line-height: 1.35;
@@ -155,6 +175,31 @@
 .ny-call-promo strong { color: var(--ny-red-dark); }
 .ny-call-bar .ny-call-promo { display: none; }
 [data-ny-stage="early"] .ny-call-bar .ny-call-promo { display: block; }
+
+.ny-header-order {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+.ny-header-order[hidden] { display: none; }
+.ny-header-order-toggle {
+  min-height: 42px;
+  padding: 7px 12px;
+  font-size: var(--t-small);
+}
+.ny-header-order-panel {
+  position: absolute;
+  z-index: 55;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(340px, calc(100vw - 32px));
+  padding: 8px 10px 2px;
+  border: 1px solid var(--ny-line);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: 0 8px 30px rgba(31, 26, 23, .22);
+}
+.ny-header-order-panel .ny-call-options { padding-bottom: 10px; }
 
 .ny [hidden] { display: none !important; }
 .hero-slide[hidden], .hero-dot[hidden] { display: none !important; }
@@ -231,45 +276,21 @@
   line-height: 1.4;
   text-align: center;
 }
-.ny-cta-break { display: none; }
-.ny-cta-mobile { display: none; }
-
-.ny-benefits {
-  display: none;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: clamp(24px, 4vw, 42px);
+.ny-hero-period.ny-early-only {
+  margin-top: 12px;
+  font-size: clamp(1.2rem, 1rem + .7vw, 1.6rem);
+  line-height: 1.25;
 }
-
-[data-ny-stage="early"] .ny-benefits { display: grid; }
-
-.ny-benefit {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--ny-line);
-  border-radius: var(--radius-sm);
-  background: rgba(255, 254, 252, .9);
+.ny-hero-period {
+  max-width: 52ch;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: var(--t-nav);
+  line-height: 1.45;
 }
-
-.ny-benefit-icon {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  background-color: var(--brown);
-  mask-position: center;
-  mask-repeat: no-repeat;
-  mask-size: contain;
-}
-
-.ny-benefit-icon-sale { mask-image: url("/assets/img/new-year/v1-sale-line.svg"); }
-.ny-benefit-icon-check { mask-image: url("/assets/img/new-year/v3-check-circle-line.svg"); }
-.ny-benefit-icon-happy { mask-image: url("/assets/img/new-year/v2-happy-line.svg"); }
-
-.ny-benefit p { font-size: var(--t-body); line-height: var(--lead-body); }
-.ny-benefit strong { color: var(--brown); }
+.ny-hero-period.ny-early-only { font-weight: 700; color: var(--ny-red-dark); }
+.ny-desktop-break { display: initial; }
+[data-ny-stage="archive"] .ny-hero-period { display: none; }
 
 .ny-archive { display: none; }
 [data-ny-stage="archive"] .ny-archive { display: block; }
@@ -400,6 +421,7 @@
   margin-top: 2px;
 }
 .ny-card-price-old {
+  display: none;
   color: var(--muted);
   font-family: var(--font-num);
   font-size: var(--t-nav);
@@ -479,6 +501,14 @@
   font-size: var(--t-small);
   text-align: center;
 }
+.ny-gift-contents-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin: auto auto 0;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
 .ny-composition {
   display: grid;
   width: 100%;
@@ -498,7 +528,7 @@
 
 .ny-certificate {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(120px, 200px);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
   align-items: center;
   gap: 20px;
   margin-top: 24px;
@@ -510,63 +540,34 @@
   line-height: 1.35;
 }
 
-.ny-certificate strong { color: var(--ny-red-dark); }
-.ny-certificate-placeholder {
-  display: grid;
-  place-items: center;
+.ny-certificate strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ny-red-dark);
+  font-size: clamp(1.25rem, 1.05rem + .7vw, 1.55rem);
+  line-height: 1.2;
+}
+.ny-certificate-image {
+  display: block;
   width: 100%;
   aspect-ratio: 1;
   border-radius: var(--radius-sm);
-  background: #e5e3df;
-  color: var(--muted);
-  font-size: var(--t-small);
-  text-align: center;
+  object-fit: cover;
 }
 
 .ny-order-section { background: var(--cream-2); }
-.ny-phone-orders {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 32px;
-}
-.ny-phone-orders .btn { min-height: 58px; text-align: center; }
-.ny-order-section .section-head { margin-bottom: 24px; }
-
-.ny-promo {
-  display: none;
-  grid-template-columns: 1fr;
-  align-items: center;
-  gap: 10px 24px;
-  margin-bottom: 24px;
-  padding: clamp(18px, 3vw, 28px);
-  border: 2px dashed var(--ny-red);
-  border-radius: var(--radius);
-  background: linear-gradient(180deg, #fffaf9, #f8e9e7);
-}
-[data-ny-stage="early"] .ny-promo { display: grid; }
-.ny-promo-label {
-  color: var(--muted);
-  font-size: var(--t-label);
-  font-weight: 700;
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-}
-.ny-promo-code {
-  display: inline-block;
-  margin-top: 4px;
-  color: var(--ny-red-dark);
-  font-family: var(--font-display);
-  font-size: clamp(1.7rem, 1.4rem + 1vw, 2.2rem);
-  letter-spacing: .12em;
-}
-.ny-promo-note { margin-top: 6px; color: var(--muted); font-size: var(--t-small); }
 .ny-early-only { display: none; }
 [data-ny-stage="early"] .ny-early-only { display: block; }
-[data-ny-stage="early"] .ny-benefits,
-[data-ny-stage="early"] .ny-promo { display: grid; }
+.ny-regular-only { display: none; }
+[data-ny-stage="regular"] .ny-regular-only { display: block; }
 .ny-terms-list .ny-early-only { display: none; }
-.ny-terms-details[open] .ny-terms-list .ny-early-only { display: list-item; }
+[data-ny-stage="early"] .ny-terms-details[open] .ny-terms-list .ny-early-only { display: list-item; }
+.ny-terms-list .ny-after-early-only,
+.ny-terms-list .ny-archive-only { display: none; }
+[data-ny-stage="regular"] .ny-terms-details[open] .ny-terms-list .ny-after-early-only,
+[data-ny-stage="archive"] .ny-terms-details[open] .ny-terms-list .ny-after-early-only,
+[data-ny-stage="archive"] .ny-terms-details[open] .ny-terms-list .ny-archive-only { display: list-item; }
+[data-ny-stage="archive"] .ny-terms-details[open] .ny-terms-list .ny-not-archive { display: none; }
 
 .ny-calendar-panel {
   min-width: 0;
@@ -584,6 +585,7 @@
 .ny-calendar-toggle-icon { margin-left: 12px; transition: transform .2s ease; }
 .ny-calendar-toggle[aria-expanded="true"] .ny-calendar-toggle-icon { transform: rotate(180deg); }
 .ny-calendar-content { margin-top: 4px; }
+.ny-calendar-order { width: 100%; margin-top: 20px; }
 .ny-calendar-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 12px; color: var(--muted); font-size: var(--t-small); }
 .ny-calendar-legend span { display: inline-flex; align-items: center; gap: 7px; }
 .ny-legend-dot { width: 11px; height: 11px; border-radius: 50%; background: #e8e7e4; }
@@ -618,13 +620,9 @@
 .ny-calendar-day:disabled { opacity: 1; }
 .ny-date-hint { min-height: 2.8em; margin-top: 14px; color: var(--brown); font-weight: 700; }
 .ny-clear-date { margin-top: 12px; padding: 0; border: 0; background: none; color: var(--muted); text-decoration: underline; font: inherit; cursor: pointer; }
-.ny-time-field,
-.ny-form-field { display: grid; gap: 7px; margin-top: 16px; }
-.ny-time-field > span,
-.ny-form-field > span { color: var(--brown); font-weight: 700; }
+.ny-time-field { display: grid; gap: 7px; margin-top: 16px; }
+.ny-time-field > span { color: var(--brown); font-weight: 700; }
 .ny-optional { color: var(--muted); font-size: var(--t-small); font-weight: 400; }
-.ny-form-field input,
-.ny-form-field select,
 .ny-time-select {
   width: 100%;
   min-height: 48px;
@@ -645,134 +643,8 @@
   background-position: right 14px center;
 }
 .ny-time-select:disabled { opacity: .7; }
-.ny-form-field select {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%235a3327' stroke-width='2'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-}
-.ny-time-select:focus-visible,
-.ny-form-field input:focus-visible,
-.ny-form-field select:focus-visible { outline: 2px solid var(--ny-red); outline-offset: 2px; }
-.ny-time-field small,
-.ny-form-note { color: var(--muted); font-size: var(--t-small); line-height: 1.4; }
-
-.ny-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.ny-chip {
-  padding: 8px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  line-height: 1.2;
-  cursor: pointer;
-}
-.ny-chip.is-selected { border-color: var(--ny-red); background: var(--ny-red); color: #fff; }
-.ny-vk-entry { display: grid; justify-items: start; gap: 8px; margin-top: 26px; }
-.ny-vk-entry .btn { min-width: min(100%, 340px); }
-.ny-vk-status { max-width: 60ch; color: var(--muted); font-size: var(--t-small); line-height: 1.4; }
-.ny-vk-message-panel {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-  width: 100%;
-  margin-top: 16px;
-  padding-top: 18px;
-  border-top: 1px solid var(--ny-line);
-}
-.ny-vk-instruction,
-.ny-generated-message { max-width: 60ch; }
-.ny-vk-instruction { color: var(--ny-green); font-size: var(--t-nav); font-weight: 600; line-height: 1.5; }
-.ny-generated-message {
-  width: 100%;
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px solid rgba(49, 90, 70, .28);
-  border-radius: var(--radius-sm);
-  background: #edf4ed;
-  color: var(--brown);
-  font-size: var(--t-nav);
-  font-weight: 600;
-  line-height: 1.55;
-  user-select: text;
-}
-.ny-wizard-date-summary { margin: 0 0 14px; color: var(--muted); font-size: var(--t-nav); line-height: 1.45; }
-.ny-vk-message-panel .ny-vk-status { margin-top: 4px; }
-
-.ny-dialog {
-  width: min(480px, calc(100vw - 2 * var(--gutter)));
-  max-width: 480px;
-  max-height: calc(100vh - 2 * var(--gutter));
-  margin: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-}
-.ny-wizard-dialog { width: min(600px, calc(100vw - 2 * var(--gutter))); max-width: 600px; }
-.ny-dialog::backdrop { background: rgba(31, 26, 23, .55); backdrop-filter: blur(2px); }
-.ny-dialog[open] { animation: ny-dialog-in .18s ease; }
-@keyframes ny-dialog-in {
-  from { opacity: 0; transform: translateY(8px) scale(.98); }
-  to { opacity: 1; transform: none; }
-}
-.ny-dialog-card {
-  position: relative;
-  max-height: calc(100vh - 2 * var(--gutter));
-  overflow-y: auto;
-  padding: clamp(22px, 4vw, 30px);
-  border-radius: var(--radius);
-  background: var(--white);
-  box-shadow: var(--shadow-2);
-}
-.ny-dialog-title { padding-right: 44px; color: var(--brown); font-size: clamp(1.25rem, 1rem + 1.2vw, 1.5rem); line-height: 1.15; }
-.ny-dialog-product { margin-top: 8px; color: var(--ny-red-dark); font-weight: 700; }
-.ny-dialog-lead,
-.ny-wizard-progress { margin-top: 8px; color: var(--muted); font-size: var(--t-nav); line-height: 1.4; }
-.ny-wizard-progress { margin-bottom: 18px; color: var(--ny-red); font-weight: 700; }
-.ny-dialog-close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--cream-2);
-  color: var(--ink);
-  font: inherit;
-  font-size: 1.5rem;
-  cursor: pointer;
-}
-.ny-dialog-close:hover { background: #f0cdd0; color: var(--ny-red-dark); }
-.ny-dialog-actions { display: grid; gap: 10px; margin-top: 18px; }
-.ny-dialog-actions .btn { width: 100%; }
-.ny-phone-orders .btn,
-.ny-dialog-actions .btn { display: flex; align-items: center; justify-content: center; gap: 9px; }
-.ny-phone-orders .btn svg,
-.ny-dialog-actions .btn svg,
-.ny-call-options a svg { flex: 0 0 auto; }
-.ny-dialog-vk { width: 100%; margin-top: 14px; }
-.ny-wizard-step h3 { margin-bottom: 14px; color: var(--brown); font-size: 1.25rem; }
-.ny-wizard-skip { display: flex; justify-content: flex-start; margin-bottom: 10px; }
-.ny-wizard-skip a {
-  padding: 4px 0;
-  color: var(--muted);
-  font-size: var(--t-small);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.ny-vk-message-panel .btn { width: 100%; min-height: 46px; }
-.ny-form-note { margin-top: 10px; }
-.ny-dialog[open]:not(:modal) {
-  position: fixed;
-  inset: 0;
-  height: max-content;
-  z-index: 80;
-}
+.ny-time-select:focus-visible { outline: 2px solid var(--ny-red); outline-offset: 2px; }
+.ny-time-field small { color: var(--muted); font-size: var(--t-small); line-height: 1.4; }
 
 .ny-terms-section { background: var(--cream); }
 .ny-terms-details {
@@ -796,8 +668,6 @@
 .ny-terms-details summary strong { color: var(--brown); font-size: var(--t-h3); line-height: 1.2; }
 .ny-terms-details summary:focus-visible { outline: 2px solid var(--ny-red); outline-offset: 4px; }
 .ny-terms-list { display: grid; gap: 13px; margin: 20px 0 0; padding-left: 22px; font-size: var(--t-body); line-height: 1.4; }
-.ny-terms-list .ny-early-only { display: none; }
-.ny-terms-details[open] .ny-terms-list .ny-early-only { display: list-item; }
 .ny-noscript { padding: 18px; background: #fff8e9; text-align: center; }
 
 .ny-snow {
@@ -841,9 +711,13 @@
 
 @media (max-width: 900px) {
   .ny-products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ny-benefits { grid-template-columns: 1fr; }
-  .ny-phone-orders { grid-template-columns: 1fr; }
   .ny-call-bar { display: flex; }
+  .ny-call-bar.is-expanded { max-height: 380px; }
+  .ny-call-bar .ny-call-options { padding-bottom: 8px; }
+  .ny-call-bar .ny-call-promo { margin-bottom: 0; }
+  .ny-call-bar.is-forced { right: 12px; left: 12px; width: auto; }
+  .ny-header-order { display: none !important; }
+  .ny-desktop-break { display: none; }
 }
 
 @media (max-width: 760px) {
@@ -858,14 +732,9 @@
 }
 
 @media (max-width: 480px) {
-  .ny-cta-desktop-first,
-  .ny-cta-second,
-  .ny-cta-break { display: none !important; }
-  .ny-cta-mobile { display: inline; }
   .ny-hero-cta { padding-inline: 20px; }
-  .ny-vk-entry .btn { width: 100%; }
   .ny-certificate { grid-template-columns: 1fr; }
-  .ny-certificate-placeholder { width: min(100%, 180px); }
+  .ny-certificate-image { width: min(100%, 360px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

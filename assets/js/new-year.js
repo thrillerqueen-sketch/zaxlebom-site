@@ -8,40 +8,39 @@
   var root = doc.documentElement;
   var stage = root.getAttribute('data-ny-stage') || 'soon';
   var promoCode = resolvePromoCode();
-  var products = {};
-  var pickupOptions = [
-    { id: 'delivery', label: 'Доставка' },
-    { id: 'oktyabrskaya', label: 'Заберу на Октябрьской' },
-    { id: 'lenina', label: 'Заберу на Ленина' }
-  ];
-  var selectedPickup = '';
   var selectedDate = '';
   var selectedTime = '';
   var selectedDateHint = doc.querySelector('[data-ny-date-hint]');
   var inlineTimeInput = doc.querySelector('[data-ny-time-inline]');
-  var wizardTimeInput = doc.querySelector('[data-ny-time-wizard]');
-  var wizardDateSelect = doc.querySelector('[data-ny-wizard-date]');
-  var wizardDateTitle = doc.querySelector('[data-ny-wizard-date-title]');
-  var wizardDateFields = doc.querySelector('[data-ny-wizard-date-fields]');
-  var wizardDateSummary = doc.querySelector('[data-ny-wizard-date-summary]');
-  var wizardDateWasPreselected = false;
-  var productDialog = doc.getElementById('nyProductOrderDialog');
-  var productDialogTitle = doc.querySelector('[data-ny-dialog-product]');
-  var productDialogVk = doc.querySelector('[data-ny-product-vk]');
-  var wizardDialog = doc.getElementById('nyVKWizard');
-  var wizardStepNodes = doc.querySelectorAll('[data-ny-step]');
-  var wizardProgress = doc.querySelector('[data-ny-wizard-progress]');
-  var currentWizardStep = 0;
-  var dialogProductId = '';
   var callBar = doc.querySelector('[data-ny-call-bar]');
   var callToggle = doc.querySelector('[data-ny-call-toggle]');
   var callOptions = doc.querySelector('[data-ny-call-options]');
+  var headerOrder = doc.querySelector('[data-ny-header-order]');
+  var headerOrderToggle = doc.querySelector('[data-ny-header-order-toggle]');
+  var headerOrderPanel = doc.querySelector('[data-ny-header-order-panel]');
+
+  function reachGoal(name) {
+    if (CONFIG.metrika && CONFIG.metrika.id && typeof window.ym === 'function') {
+      window.ym(CONFIG.metrika.id, 'reachGoal', name);
+    }
+  }
 
   function make(tag, className, text) {
     var node = doc.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
+  }
+
+  function setupGoalLinks() {
+    doc.addEventListener('click', function (event) {
+      if (event.target.closest('a[href^="tel:"]')) {
+        reachGoal(CONFIG.metrika.goals.phoneClick);
+      }
+      if (event.target.closest('.ny-order-product, .ny-call-options a[href*="vk.com/write"]')) {
+        reachGoal(CONFIG.metrika.goals.vkClick);
+      }
+    });
   }
 
   function storageGet(key) {
@@ -60,40 +59,6 @@
     return CONFIG.promo.codes[source] || CONFIG.promo.defaultCode;
   }
 
-  function allProducts() {
-    var list = [];
-    for (var s = 0; s < CONFIG.sections.length; s++) {
-      for (var p = 0; p < CONFIG.sections[s].products.length; p++) {
-        var product = CONFIG.sections[s].products[p];
-        products[product.id] = product;
-        list.push(product);
-      }
-    }
-    return list;
-  }
-
-  function pickupLabel(id) {
-    for (var i = 0; i < pickupOptions.length; i++) {
-      if (pickupOptions[i].id === id) return pickupOptions[i].label;
-    }
-    return '';
-  }
-
-  function makeMessage(options) {
-    var details = [];
-    if (options.pickup) details.push(options.pickup);
-    if (options.date) details.push('дата — ' + options.date);
-    if (options.time) details.push('время — ' + options.time);
-    if (options.items && options.items.length) {
-      details.push('позиции: ' + options.items.join(', '));
-    }
-    var message = details.length
-      ? 'Здравствуйте! Хочу оформить новогодний предзаказ: ' + details.join(', ') + '.'
-      : 'Здравствуйте! Хочу оформить новогодний предзаказ.';
-    if (stage === 'early' || options.includePromo) message += ' Промокод: ' + promoCode;
-    return message;
-  }
-
   function vkUrl() {
     return CONFIG.contact.vkMessages;
   }
@@ -104,9 +69,9 @@
 
   function renderImage(product) {
     var image = make('img');
-    image.src = '/assets/img/' + product.image + '-640.webp';
-    image.srcset = '/assets/img/' + product.image + '-640.webp 640w, /assets/img/' +
-      product.image + '-960.webp 960w';
+    image.src = '/assets/img/' + product.image + '-640.webp?v=20261204';
+    image.srcset = '/assets/img/' + product.image + '-640.webp?v=20261204 640w, /assets/img/' +
+      product.image + '-960.webp?v=20261204 960w';
     image.sizes = '(max-width: 760px) 90vw, (max-width: 1080px) 45vw, 30vw';
     image.alt = product.alt;
     image.width = 640;
@@ -118,13 +83,27 @@
 
   function renderDetailImage(stem, index, product) {
     var image = make('img');
-    image.src = '/assets/img/' + stem + '-320.webp';
-    image.srcset = '/assets/img/' + stem + '-320.webp 320w, /assets/img/' +
-      stem + '-480.webp 480w';
+    image.src = '/assets/img/' + stem + '-320.webp?v=20261204';
+    image.srcset = '/assets/img/' + stem + '-320.webp?v=20261204 320w, /assets/img/' +
+      stem + '-480.webp?v=20261204 480w';
     image.sizes = '(max-width: 760px) 42vw, 14vw';
     image.alt = product.title + ' — дополнительное фото ' + (index + 1);
     image.width = 320;
     image.height = 480;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    return image;
+  }
+
+  function renderGiftContentsImage(product) {
+    var image = make('img', 'ny-gift-contents-image');
+    image.src = '/assets/img/' + product.giftContentsImage + '-320.webp?v=20261204';
+    image.srcset = '/assets/img/' + product.giftContentsImage + '-320.webp?v=20261204 320w, /assets/img/' +
+      product.giftContentsImage + '-480.webp?v=20261204 480w';
+    image.sizes = '(max-width: 760px) 80vw, 24vw';
+    image.alt = product.title + ' — содержимое подарочного набора';
+    image.width = 320;
+    image.height = 320;
     image.loading = 'lazy';
     image.decoding = 'async';
     return image;
@@ -205,14 +184,18 @@
       }
       backBody.appendChild(gallery);
     }
-    if (product.gift) {
+    if (product.giftContentsImage) {
       card.classList.add('has-back-placeholder');
-      backBody.appendChild(make('div', 'ny-gift-placeholder', 'Фото состава набора'));
+      backBody.appendChild(renderGiftContentsImage(product));
+    } else if (product.gift) {
+      card.classList.add('has-back-placeholder');
+      backBody.appendChild(make('div', 'ny-gift-placeholder', 'Скоро здесь будет фото'));
     }
     var actions = make('div', 'ny-card-actions');
-    var order = make('button', 'btn btn-solid btn-sm ny-order-product', 'Заказать');
-    order.type = 'button';
-    order.setAttribute('data-ny-product-order', product.id);
+    var order = make('a', 'btn btn-solid btn-sm ny-order-product', 'Заказать в ВКонтакте');
+    order.href = vkUrl();
+    order.target = '_blank';
+    order.rel = 'noopener';
     var flipBack = make('button', 'btn btn-solid btn-sm ny-flip-trigger ny-flip-back', 'Обратно');
     flipBack.type = 'button';
     flipBack.setAttribute('aria-controls', frontId);
@@ -229,7 +212,6 @@
   }
 
   function renderProducts() {
-    allProducts();
     for (var s = 0; s < CONFIG.sections.length; s++) {
       var section = CONFIG.sections[s];
       var target = doc.querySelector('[data-ny-products="' + section.id + '"]');
@@ -281,19 +263,6 @@
     }
   }
 
-  function renderPickupChips() {
-    var target = doc.querySelector('[data-ny-pickup-options]');
-    if (!target) return;
-    for (var i = 0; i < pickupOptions.length; i++) {
-      var option = pickupOptions[i];
-      var chip = make('button', 'ny-chip', option.label);
-      chip.type = 'button';
-      chip.setAttribute('data-ny-pickup', option.id);
-      chip.setAttribute('aria-pressed', 'false');
-      target.appendChild(chip);
-    }
-  }
-
   function moscowDateKey(now) {
     if (window.Intl && Intl.DateTimeFormat.prototype.formatToParts) {
       var partsList = new Intl.DateTimeFormat('en-CA', {
@@ -333,30 +302,6 @@
     return day + ' ' + months[month] + ' ' + parts[0] + ' года';
   }
 
-  function orderDates() {
-    var dates = [];
-    var day;
-    for (day = 21; day <= 31; day++) {
-      dates.push('2026-12-' + ('0' + day).slice(-2));
-    }
-    for (day = 3; day <= 7; day++) {
-      dates.push('2027-01-0' + day);
-    }
-    return dates;
-  }
-
-  function renderWizardDateOptions() {
-    if (!wizardDateSelect) return;
-    var dates = orderDates();
-    var now = new Date();
-    for (var i = 0; i < dates.length; i++) {
-      var option = make('option', '', dateLabel(dates[i]) + ' · до ' + cutoffFor(dates[i]));
-      option.value = dates[i];
-      option.disabled = !isOrderDate(dates[i], now);
-      wizardDateSelect.appendChild(option);
-    }
-  }
-
   function renderCalendarMonth(year, month) {
     var monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
       'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
@@ -391,7 +336,7 @@
         button.setAttribute('aria-label', day + ' января — выходной, предзаказ не принимается');
       } else if (date === '2027-01-02') {
         button.classList.add('is-closed');
-        button.setAttribute('aria-label', '2 января — пекарня работает, но предзаказы не принимаются');
+        button.setAttribute('aria-label', '2 января — пекарни работают с 12:00, но предзаказы не принимаются');
       } else if (button.disabled) {
         button.setAttribute('aria-label', dateLabel(date) + ' — недоступно');
       } else {
@@ -411,7 +356,6 @@
     if (!target) return;
     target.appendChild(renderCalendarMonth(2026, 11));
     target.appendChild(renderCalendarMonth(2027, 0));
-    renderWizardDateOptions();
   }
 
   function refreshDateAvailability() {
@@ -427,17 +371,11 @@
         days[i].setAttribute('aria-label', '1 января — выходной, предзаказ не принимается');
       } else if (date === '2027-01-02') {
         days[i].classList.add('is-closed');
-        days[i].setAttribute('aria-label', '2 января — пекарня работает, но предзаказы не принимаются');
+        days[i].setAttribute('aria-label', '2 января — пекарни работают с 12:00, но предзаказы не принимаются');
       } else if (!isAvailable) {
         days[i].setAttribute('aria-label', dateLabel(date) + ' — недоступно');
       } else if (isAvailable) {
         days[i].setAttribute('aria-label', dateLabel(date) + ', выдача до ' + cutoffFor(date));
-      }
-    }
-    var dateOptions = doc.querySelectorAll('[data-ny-wizard-date] option[value]');
-    for (var o = 0; o < dateOptions.length; o++) {
-      if (dateOptions[o].value) {
-        dateOptions[o].disabled = !isOrderDate(dateOptions[o].value, now);
       }
     }
     if (selectedDate && !isOrderDate(selectedDate, now)) {
@@ -478,12 +416,9 @@
   function syncTimeInputs() {
     var values = timeValues(selectedDate);
     if (selectedTime && values.indexOf(selectedTime) === -1) selectedTime = '';
-    var timeInputs = [inlineTimeInput, wizardTimeInput];
-    for (var i = 0; i < timeInputs.length; i++) {
-      if (!timeInputs[i]) continue;
-      renderTimeOptions(timeInputs[i], selectedDate);
-      timeInputs[i].value = selectedTime;
-    }
+    if (!inlineTimeInput) return;
+    renderTimeOptions(inlineTimeInput, selectedDate);
+    inlineTimeInput.value = selectedTime;
   }
 
   function setSelectedDate() {
@@ -493,80 +428,16 @@
       days[i].classList.toggle('is-selected', selected);
       days[i].setAttribute('aria-pressed', selected ? 'true' : 'false');
     }
-    if (wizardDateSelect) wizardDateSelect.value = selectedDate;
     syncTimeInputs();
     if (selectedDateHint) {
       selectedDateHint.textContent = selectedDate
         ? 'Крайнее время выдачи заказа ' + dateLabel(selectedDate) + ' — ' + cutoffFor(selectedDate) + '.'
         : 'Выберите доступную дату — крайнее время выдачи появится здесь.';
     }
-    updateWizardDateSelection();
-    updateOrderMessage();
-  }
-
-  function updateWizardDateSelection() {
-    var hasPreselectedDate = wizardDateWasPreselected && Boolean(selectedDate);
-    if (wizardDateFields) wizardDateFields.hidden = hasPreselectedDate;
-    if (wizardDateSummary) {
-      wizardDateSummary.hidden = !hasPreselectedDate;
-      wizardDateSummary.textContent = hasPreselectedDate
-        ? 'Вы уже выбрали: ' + dateLabel(selectedDate) +
-          (selectedTime ? ', время — ' + selectedTime : '') + '.'
-        : '';
-    }
-    if (wizardDateTitle) {
-      wizardDateTitle.textContent = hasPreselectedDate
-        ? 'Дата уже выбрана'
-        : 'Выберите дату получения';
-    }
-  }
-
-  function updateOrderMessage() {
-    var pickupChips = doc.querySelectorAll('[data-ny-pickup]');
-    for (var p = 0; p < pickupChips.length; p++) {
-      var isSelected = pickupChips[p].getAttribute('data-ny-pickup') === selectedPickup;
-      pickupChips[p].classList.toggle('is-selected', isSelected);
-      pickupChips[p].setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-    }
-    var orderOptions = {
-      pickup: pickupLabel(selectedPickup),
-      date: selectedDate ? dateLabel(selectedDate) : '',
-      time: selectedTime
-    };
-    var orderUrl = vkUrl();
-    orderOptions.includePromo = true;
-    var message = makeMessage(orderOptions);
-    var messagePreview = doc.querySelector('[data-ny-message]');
-    if (messagePreview) messagePreview.textContent = message;
-    var wizardLinks = doc.querySelectorAll('[data-ny-vk-link]');
-    for (var l = 0; l < wizardLinks.length; l++) {
-      wizardLinks[l].href = orderUrl;
-      wizardLinks[l].setAttribute('data-message', message);
-    }
-    if (dialogProductId && productDialogVk && products[dialogProductId]) {
-      productDialogVk.href = vkUrl();
-      productDialogVk.setAttribute('data-message', makeMessage({
-        pickup: orderOptions.pickup,
-        date: orderOptions.date,
-        time: orderOptions.time,
-        items: [products[dialogProductId].title]
-      }));
-    }
     updatePhonePromo();
   }
 
   function setupOrderBuilder() {
-    var pickupOptionsNode = doc.querySelector('[data-ny-pickup-options]');
-    if (pickupOptionsNode) {
-      pickupOptionsNode.addEventListener('click', function (event) {
-        var chip = event.target.closest('[data-ny-pickup]');
-        if (!chip) return;
-        selectedPickup = selectedPickup === chip.getAttribute('data-ny-pickup')
-          ? ''
-          : chip.getAttribute('data-ny-pickup');
-        updateOrderMessage();
-      });
-    }
     var calendar = doc.querySelector('[data-ny-calendar]');
     if (calendar) {
       calendar.addEventListener('click', function (event) {
@@ -575,6 +446,7 @@
         selectedDate = selectedDate === day.getAttribute('data-ny-date')
           ? ''
           : day.getAttribute('data-ny-date');
+        if (selectedDate) reachGoal(CONFIG.metrika.goals.dateSelect);
         if (!selectedDate) {
           selectedTime = '';
           syncTimeInputs();
@@ -589,45 +461,9 @@
       syncTimeInputs();
       setSelectedDate();
     });
-    if (wizardDateSelect) wizardDateSelect.addEventListener('change', function () {
-      selectedDate = this.value;
-      if (!selectedDate) {
-        selectedTime = '';
-        syncTimeInputs();
-      }
-      setSelectedDate();
-    });
-    var timeInputs = [inlineTimeInput, wizardTimeInput];
-    for (var i = 0; i < timeInputs.length; i++) {
-      if (!timeInputs[i]) continue;
-      timeInputs[i].addEventListener('change', function () {
-        selectedTime = this.value;
-        syncTimeInputs();
-        updateOrderMessage();
-      });
-    }
-  }
-
-  function showDialog(dialog) {
-    if (!dialog) return;
-    if (typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog.setAttribute('open', '');
-  }
-
-  function closeDialog(dialog) {
-    if (!dialog) return;
-    if (typeof dialog.close === 'function' && dialog.open) dialog.close();
-    else dialog.removeAttribute('open');
-  }
-
-  function setupDialogClose(dialog, closeSelector) {
-    if (!dialog) return;
-    var closeButton = dialog.querySelector(closeSelector);
-    if (closeButton) closeButton.addEventListener('click', function () {
-      closeDialog(dialog);
-    });
-    dialog.addEventListener('click', function (event) {
-      if (event.target === dialog) closeDialog(dialog);
+    if (inlineTimeInput) inlineTimeInput.addEventListener('change', function () {
+      selectedTime = this.value;
+      syncTimeInputs();
     });
   }
 
@@ -642,78 +478,26 @@
     });
   }
 
-  function setupProductOrderDialog() {
-    if (!productDialog) return;
-    setupDialogClose(productDialog, '[data-ny-close-product-dialog]');
-    productDialog.addEventListener('close', function () { dialogProductId = ''; });
-    doc.addEventListener('click', function (event) {
-      var button = event.target.closest
-        ? event.target.closest('[data-ny-product-order]')
-        : null;
-      if (!button) return;
-      dialogProductId = button.getAttribute('data-ny-product-order');
-      if (!products[dialogProductId]) return;
-      if (productDialogTitle) productDialogTitle.textContent = products[dialogProductId].title;
-      updateOrderMessage();
-      showDialog(productDialog);
-    });
-  }
-
-  function showWizardStep(index) {
-    currentWizardStep = Math.max(0, Math.min(index, wizardStepNodes.length - 1));
-    for (var i = 0; i < wizardStepNodes.length; i++) {
-      wizardStepNodes[i].hidden = i !== currentWizardStep;
-    }
-    if (wizardProgress) wizardProgress.textContent = 'Шаг ' + (currentWizardStep + 1) + ' из 2';
-  }
-
-  function setupWizardDialog() {
-    if (!wizardDialog) return;
-    setupDialogClose(wizardDialog, '[data-ny-close-wizard]');
-    var openButton = doc.querySelector('[data-ny-open-wizard]');
-    if (openButton) openButton.addEventListener('click', function () {
-      wizardDateWasPreselected = Boolean(selectedDate);
-      updateWizardDateSelection();
-      showWizardStep(0);
-      showDialog(wizardDialog);
-    });
-    var pickupOptionsNode = wizardDialog.querySelector('[data-ny-pickup-options]');
-    if (pickupOptionsNode) pickupOptionsNode.addEventListener('click', function (event) {
-      if (event.target.closest('[data-ny-pickup]')) showWizardStep(1);
-    });
-  }
-
   function updateStage(nextStage) {
     stage = nextStage;
-    if (stage === 'archive') {
-      closeDialog(productDialog);
-      closeDialog(wizardDialog);
-    }
     var copyNodes = doc.querySelectorAll('[data-ny-stage-copy]');
     for (var i = 0; i < copyNodes.length; i++) {
       var text = copyNodes[i].getAttribute('data-ny-copy-' + stage);
-      if (text !== null) {
-        copyNodes[i].textContent = text;
-        if (copyNodes[i].classList.contains('ny-cta-second')) {
-          copyNodes[i].hidden = text === '';
-        }
-      }
+      if (text !== null) copyNodes[i].textContent = text;
     }
-    var ctaBreak = doc.querySelector('[data-ny-cta-break]');
-    if (ctaBreak) ctaBreak.hidden = Boolean(doc.querySelector('.ny-cta-second[hidden]'));
     var complimentLead = doc.querySelector('[data-ny-compliment-lead]');
     var complimentConfig = CONFIG.sections[2];
     if (complimentLead) {
       complimentLead.textContent = stage === 'early'
         ? complimentConfig.leadEarly
-        : complimentConfig.leadRegular;
+        : stage === 'archive'
+          ? complimentConfig.leadArchive
+          : complimentConfig.leadRegular;
     }
-    var codeNode = doc.querySelector('[data-ny-promo-code]');
-    if (codeNode) codeNode.textContent = promoCode;
     updatePhonePromo();
     refreshDateAvailability();
-    updateOrderMessage();
     updateCallBar();
+    updateHeaderOrder();
   }
 
   function updatePhonePromo() {
@@ -721,102 +505,23 @@
     for (var i = 0; i < nodes.length; i++) nodes[i].textContent = promoCode;
   }
 
-  function setupVkMessageFallback() {
-    var copyButton = doc.querySelector('[data-ny-copy-message]');
-    if (copyButton) {
-      copyButton.addEventListener('click', function () {
-        var dialog = copyButton.closest('.ny-dialog');
-        var messageNode = dialog && dialog.querySelector('[data-ny-message]');
-        var status = dialog && dialog.querySelector('[data-ny-vk-status]');
-        if (messageNode) copyMessage(messageNode.textContent, status);
-      });
+  function updateHeaderOrder() {
+    if (!headerOrder) return;
+    headerOrder.hidden = stage !== 'early' && stage !== 'regular';
+    if (headerOrder.hidden) {
+      if (headerOrderPanel) headerOrderPanel.hidden = true;
+      if (headerOrderToggle) headerOrderToggle.setAttribute('aria-expanded', 'false');
     }
-    doc.addEventListener('click', function (event) {
-      var copyTarget = event.target.closest('[data-ny-copy-message]');
-      if (copyTarget) return;
-      var link = event.target.closest('[data-ny-vk-link]');
-      if (!link) return;
-      var message = link.getAttribute('data-message');
-      if (!message) return;
-      var dialog = link.closest('.ny-dialog');
-      var status = dialog
-        ? dialog.querySelector('[data-ny-vk-status]')
-        : doc.querySelector('.ny-vk-entry [data-ny-vk-status]');
-      copyMessage(message, status);
-    });
-  }
-
-  function copyMessage(message, status) {
-    if (!status) return;
-    status.hidden = false;
-    var fallbackCopied = copyMessageWithExecCommand(message, status.closest('.ny-dialog') || doc.body);
-    var clipboard = navigator.clipboard;
-    if (!clipboard || !clipboard.writeText) {
-      setCopyStatus(status, fallbackCopied);
-      return;
-    }
-    status.textContent = fallbackCopied ? 'Текст скопирован. Вставьте его в диалог с менеджером пекарни.' : 'Копируем текст…';
-    var copyPromise;
-    try {
-      copyPromise = clipboard.writeText(message);
-    } catch (error) {
-      if (!fallbackCopied) setCopyStatus(status, false);
-      return;
-    }
-    if (!copyPromise || typeof copyPromise.then !== 'function') {
-      if (!fallbackCopied) setCopyStatus(status, false);
-      return;
-    }
-    copyPromise.then(function () {
-      setCopyStatus(status, true);
-    }, function () {
-      if (!fallbackCopied) setCopyStatus(status, false);
-    });
-  }
-
-  function copyMessageWithExecCommand(message, container) {
-    var textarea = doc.createElement('textarea');
-    var previousFocus = doc.activeElement;
-    textarea.value = message;
-    textarea.setAttribute('readonly', '');
-    textarea.setAttribute('aria-hidden', 'true');
-    textarea.setAttribute('data-ny-copy-fallback', '');
-    textarea.style.position = 'fixed';
-    textarea.style.top = '0';
-    textarea.style.left = '0';
-    textarea.style.width = '2px';
-    textarea.style.height = '2px';
-    textarea.style.padding = '0';
-    textarea.style.border = '0';
-    textarea.style.opacity = '0';
-    textarea.style.pointerEvents = 'none';
-    textarea.style.fontSize = '16px';
-    container.appendChild(textarea);
-    textarea.focus();
-    textarea.select();
-    textarea.setSelectionRange(0, textarea.value.length);
-    var copied = false;
-    try {
-      copied = doc.execCommand('copy');
-    } catch (error) {
-      copied = false;
-    }
-    container.removeChild(textarea);
-    if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
-    return copied;
-  }
-
-  function setCopyStatus(status, copied) {
-    status.textContent = copied
-      ? 'Текст скопирован. Вставьте его в диалог с менеджером пекарни.'
-      : 'Не удалось скопировать. Выделите текст и скопируйте вручную.';
   }
 
   function updateCallBar() {
     if (!callBar) return;
     var visibleStage = stage === 'early' || stage === 'regular';
+    if (!visibleStage) callBar.classList.remove('is-forced');
     var smallScreen = window.matchMedia('(max-width: 900px)').matches;
-    var shouldShow = visibleStage && smallScreen && window.scrollY > window.innerHeight * 0.75;
+    var forced = callBar.classList.contains('is-forced');
+    var shouldShow = visibleStage && (forced ||
+      (smallScreen && window.scrollY > window.innerHeight * 0.75));
     if (shouldShow && callBar.hidden) {
       callBar.hidden = false;
       window.requestAnimationFrame(function () { callBar.classList.add('is-visible'); });
@@ -831,6 +536,14 @@
     }
   }
 
+  function expandHeaderOrder() {
+    if (!headerOrderPanel || !headerOrderToggle) return false;
+    if (headerOrderPanel.hidden) reachGoal(CONFIG.metrika.goals.preorderMenuOpen);
+    headerOrderPanel.hidden = false;
+    headerOrderToggle.setAttribute('aria-expanded', 'true');
+    return true;
+  }
+
   function setupCallBar() {
     if (!callBar) return;
     if (callToggle && callOptions) {
@@ -839,14 +552,67 @@
         callOptions.hidden = !expanded;
         callToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
         callBar.classList.toggle('is-expanded', expanded);
+        if (expanded) reachGoal(CONFIG.metrika.goals.preorderMenuOpen);
+      });
+    }
+    var orderButtons = doc.querySelectorAll('[data-ny-open-order-menu]');
+    for (var i = 0; i < orderButtons.length; i++) {
+      orderButtons[i].addEventListener('click', function () {
+        if (stage !== 'early' && stage !== 'regular') return;
+        if (window.matchMedia('(min-width: 901px)').matches && expandHeaderOrder()) return;
+        callBar.classList.add('is-forced');
+        var wasHidden = callBar.hidden;
+        callBar.hidden = false;
+        var expand = function () {
+          if (callOptions && callOptions.hidden) {
+            reachGoal(CONFIG.metrika.goals.preorderMenuOpen);
+          }
+          if (callOptions) callOptions.hidden = false;
+          if (callToggle) callToggle.setAttribute('aria-expanded', 'true');
+          callBar.classList.add('is-expanded');
+        };
+        if (wasHidden) {
+          window.requestAnimationFrame(function () {
+            callBar.classList.add('is-visible');
+            window.requestAnimationFrame(expand);
+          });
+        } else {
+          callBar.classList.add('is-visible');
+          expand();
+        }
       });
     }
     window.addEventListener('scroll', updateCallBar, { passive: true });
     window.addEventListener('resize', updateCallBar, { passive: true });
   }
 
+  function setupHeaderOrder() {
+    if (!headerOrderToggle || !headerOrderPanel) return;
+    headerOrderToggle.addEventListener('click', function () {
+      var expanded = headerOrderPanel.hidden;
+      if (expanded) expandHeaderOrder();
+      else {
+        headerOrderPanel.hidden = true;
+        headerOrderToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+    doc.addEventListener('click', function (event) {
+      var orderTrigger = event.target.closest('[data-ny-open-order-menu]');
+      if (!headerOrder.contains(event.target) && !orderTrigger) {
+        headerOrderPanel.hidden = true;
+        headerOrderToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+    doc.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        headerOrderPanel.hidden = true;
+        headerOrderToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
   function setupPhoneIcons() {
-    var links = doc.querySelectorAll('.ny-phone-orders a, .ny-dialog-actions a, .ny-call-options a');
+    var links = doc.querySelectorAll('.ny-call-options a[href^="tel:"]');
     for (var i = 0; i < links.length; i++) {
       var icon = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
       icon.setAttribute('viewBox', '0 0 24 24');
@@ -867,16 +633,14 @@
   }
 
   renderProducts();
-  renderPickupChips();
   renderCalendar();
   setupCalendarToggle();
   setupFlipCards();
   setupOrderBuilder();
-  setupProductOrderDialog();
-  setupWizardDialog();
-  setupVkMessageFallback();
   setupCallBar();
+  setupHeaderOrder();
   setupPhoneIcons();
+  setupGoalLinks();
   updateStage(stage);
   doc.addEventListener('zh:ny-stage-change', function (event) {
     updateStage(event.detail.stage);

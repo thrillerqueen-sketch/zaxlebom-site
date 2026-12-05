@@ -224,10 +224,29 @@
     }
   }
 
-  /* ---------- 8. CTA hook ----------
-     No analytics is loaded by default (privacy, zero dependencies). Every outbound
-     action carries data-cta="<name>" and fires a `zh:cta` event, so adding a counter
-     later is a one-liner at the marked spot. */
+  /* ---------- 8. CTA and homepage goals ---------- */
+  var isHomePage = window.location.pathname === '/' ||
+    window.location.pathname === '/index.html';
+
+  function reachHomeGoal(name) {
+    if (typeof window.ym === 'function') {
+      window.ym(114211356, 'reachGoal', name);
+    }
+  }
+
+  if (isHomePage) {
+    doc.addEventListener('click', function (e) {
+      var link = e.target.closest ? e.target.closest('a[href]') : null;
+      if (!link) return;
+      var href = link.getAttribute('href') || '';
+      if (href.indexOf('tel:') === 0) reachHomeGoal('home_phone_click');
+      else if (href.indexOf('apps.apple.com') !== -1) reachHomeGoal('home_app_store_click');
+      else if (href.indexOf('play.google.com') !== -1) reachHomeGoal('home_google_play_click');
+      else if (href.indexOf('yandex.ru/maps') !== -1) reachHomeGoal('home_map_click');
+    });
+  }
+
+  /* Every data-cta action also fires this lightweight event for other integrations. */
   doc.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('[data-cta]') : null;
     if (!el) return;
