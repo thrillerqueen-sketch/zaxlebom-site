@@ -441,7 +441,7 @@
 [data-ny-stage="early"] .ny-card-price-old,
 [data-ny-stage="early"] .ny-card-price-discounted { display: inline; }
 [data-ny-stage="early"] .ny-card-price-regular { display: none; }
-[data-ny-stage="early"] .ny-card-gift .ny-card-price-regular { display: block; }
+[data-ny-stage="early"] .ny-card-no-discount .ny-card-price-regular { display: block; }
 
 .ny-card-weight { color: var(--muted); font-size: var(--t-small); }
 .ny-flip-trigger {

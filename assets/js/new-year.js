@@ -109,10 +109,11 @@
     return image;
   }
 
-  function makeCard(product) {
+  function makeCard(product, discountEligible) {
     var card = make('article', 'ny-card');
     card.id = 'ny-product-' + product.id;
     if (product.gift) card.classList.add('ny-card-gift');
+    if (product.gift || !discountEligible) card.classList.add('ny-card-no-discount');
     var inner = make('div', 'ny-card-inner');
     var front = make('div', 'ny-card-face ny-card-front');
     var back = make('div', 'ny-card-face ny-card-back');
@@ -141,7 +142,7 @@
     var frontBody = make('div', 'ny-card-body');
     frontBody.appendChild(make('h3', '', product.title));
     var prices = make('div', 'ny-card-prices');
-    if (!product.gift) {
+    if (!product.gift && discountEligible) {
       prices.appendChild(make('s', 'ny-card-price-old', product.price));
       prices.appendChild(make('span', 'ny-card-price ny-card-price-discounted',
         formatPrice(product.priceValue * (100 - CONFIG.promo.percent) / 100)));
@@ -217,7 +218,7 @@
       var target = doc.querySelector('[data-ny-products="' + section.id + '"]');
       if (!target) continue;
       for (var p = 0; p < section.products.length; p++) {
-        target.appendChild(makeCard(section.products[p]));
+        target.appendChild(makeCard(section.products[p], section.discountEligible !== false));
       }
     }
   }
