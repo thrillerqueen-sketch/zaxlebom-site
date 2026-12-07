@@ -28,8 +28,8 @@ window.ZH_NEW_YEAR = {
     }
   },
   contact: {
-    phoneLabel: '8 800 201-57-77',
-    phoneHref: 'tel:+78002015777',
+    phoneLabel: '+7 999 036-80-35',
+    phoneHref: 'tel:+79990368035',
     vkMessages: 'https://vk.com/write-80113354'
   },
   sections: [
