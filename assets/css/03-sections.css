@@ -148,7 +148,9 @@
   transition: transform .45s ease;
 }
 .menu-card:hover img { transform: scale(1.05); }
-.menu-card.is-in img { animation: zh-grow .6s ease; }
+@media (hover: none) {
+  .menu-card.is-in img { animation: zh-grow .6s ease; }
+}
 @keyframes zh-grow {
   from { transform: scale(.94); }
   to { transform: scale(1); }

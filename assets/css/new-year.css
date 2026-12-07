@@ -556,6 +556,28 @@
 }
 
 .ny-order-section { background: var(--cream-2); }
+.ny-page-promo {
+  margin-bottom: 16px;
+  padding: 16px clamp(18px, 2.5vw, 28px);
+  border: 1px solid rgba(196, 149, 77, .35);
+  border-radius: var(--radius);
+  background: #fff8e9;
+}
+.ny-page-promo > p { margin: 0; }
+.ny-page-promo > p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.ny-page-promo strong {
+  color: var(--ny-red-dark);
+  font-family: var(--font-num);
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.8rem);
+  line-height: 1.1;
+}
 .ny-early-only { display: none; }
 [data-ny-stage="early"] .ny-early-only { display: block; }
 .ny-regular-only { display: none; }
