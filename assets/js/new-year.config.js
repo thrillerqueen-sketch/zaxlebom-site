@@ -17,9 +17,10 @@ window.ZH_NEW_YEAR = {
     percent: 10,
     defaultCode: 'ИНЕЙ',
     codes: {
-      push: 'СНЕГ',
+      trivia: 'СНЕГ',
       offline: 'СНЕЖОК',
       home: 'ИНЕЙ',
+      tilda: 'ИНЕЙ',
       vk: 'МЕТЕЛЬ',
       telegram: 'СУГРОБ',
       instagram: 'СНЕГОВИК',
@@ -155,7 +156,8 @@ window.ZH_NEW_YEAR = {
           title: 'Подарочный набор «От души»',
           price: '1 420 ₽',
           priceValue: 1420,
-          image: 'new-year-presents',
+          image: 'new-year-present-l',
+          giftContentsImage: 'new-year-present-l-inside',
           alt: 'Подарочный набор «От души»',
           gift: true,
           composition: [
