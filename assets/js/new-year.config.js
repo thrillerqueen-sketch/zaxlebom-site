@@ -25,7 +25,8 @@ window.ZH_NEW_YEAR = {
       telegram: 'СУГРОБ',
       instagram: 'СНЕГОВИК',
       maps: 'СНЕЖИНКА',
-      vk_target: 'СНЕГОПАД'
+      vk_target: 'СНЕГОПАД',
+      vk_welcome: 'СНЕГОПАД'
     }
   },
   contact: {
