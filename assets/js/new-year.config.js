@@ -8,6 +8,9 @@ window.ZH_NEW_YEAR = {
       dateSelect: 'ny_date_select'
     }
   },
+  topMailRu: {
+    id: '3829085'
+  },
   dates: {
     earlyStart: '2026-12-07T00:00:00+03:00',
     regularStart: '2026-12-21T00:00:00+03:00',

@@ -23,6 +23,9 @@
     if (CONFIG.metrika && CONFIG.metrika.id && typeof window.ym === 'function') {
       window.ym(CONFIG.metrika.id, 'reachGoal', name);
     }
+    if (CONFIG.topMailRu && CONFIG.topMailRu.id && window._tmr) {
+      window._tmr.push({ id: CONFIG.topMailRu.id, type: 'reachGoal', goal: name });
+    }
   }
 
   function make(tag, className, text) {
