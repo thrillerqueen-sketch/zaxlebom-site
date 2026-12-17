@@ -339,8 +339,8 @@
       if (href) link.href = href;
     }
 
-    var dot = doc.querySelector('[data-ny-home-dot]');
-    if (dot) dot.hidden = slide.hidden;
+    var indicator = doc.querySelector('[data-ny-home-indicator]');
+    if (indicator) indicator.hidden = slide.hidden;
   }
   renderNewYearHero(window.ZH_NEW_YEAR_STAGE || 'soon');
   doc.addEventListener('zh:ny-stage-change', function (event) {
@@ -348,20 +348,21 @@
   });
 
   /* ---------- 11. hero carousel ----------
-     Автопрокрутка, кнопки-точки и свайп управляют лентой слайдов.
+     Автопрокрутка, кнопки-индикаторы и свайп управляют лентой слайдов.
      При фокусе или касании таймер останавливается; при reduced motion автопрокрутки нет.
      Неактивные слайды исключены из фокуса атрибутом inert и скрыты от скринридера. */
   var carousel = doc.querySelector('[data-carousel]');
   if (carousel) {
     var slidesTrack = carousel.querySelector('.hero-slides');
     var allSlides = carousel.querySelectorAll('.hero-slide');
-    var allDots = carousel.querySelectorAll('.hero-dot');
+    var allIndicators = carousel.querySelectorAll('.hero-indicator');
     var slides = [];
-    var dots = [];
+    var indicators = [];
     var slideIndex = 0;
     var autoTimer = null;
     var AUTOPLAY = 6500;
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    carousel.style.setProperty('--carousel-duration', AUTOPLAY + 'ms');
 
     function visibleItems(items) {
       var visible = [];
@@ -373,7 +374,7 @@
 
     function showSlide(n) {
       slides = visibleItems(allSlides);
-      dots = visibleItems(allDots);
+      indicators = visibleItems(allIndicators);
       if (!slides.length || !slidesTrack) return;
       slideIndex = (n + slides.length) % slides.length;
       slidesTrack.style.transform = 'translateX(-' + (slideIndex * 100) + '%)';
@@ -387,17 +388,37 @@
         }
         if (on) { allSlides[i].removeAttribute('inert'); } else { allSlides[i].setAttribute('inert', ''); }
       }
-      for (var j = 0; j < allDots.length; j++) {
-        var cur = dots[slideIndex] === allDots[j];
-        allDots[j].classList.toggle('is-active', cur);
-        if (cur) { allDots[j].setAttribute('aria-current', 'true'); } else { allDots[j].removeAttribute('aria-current'); }
+      for (var j = 0; j < allIndicators.length; j++) {
+        var cur = indicators[slideIndex] === allIndicators[j];
+        allIndicators[j].classList.toggle('is-active', cur);
+        if (cur) { allIndicators[j].setAttribute('aria-current', 'true'); } else { allIndicators[j].removeAttribute('aria-current'); }
       }
     }
-    function stopAuto() { if (autoTimer) { window.clearInterval(autoTimer); autoTimer = null; } }
+    function resetProgress() {
+      for (var i = 0; i < allIndicators.length; i++) {
+        allIndicators[i].classList.remove('is-running');
+      }
+    }
+    function startProgress() {
+      resetProgress();
+      if (reduceMotion || slides.length < 2) return;
+      var indicator = indicators[slideIndex];
+      if (!indicator) return;
+      void indicator.offsetWidth;
+      indicator.classList.add('is-running');
+    }
+    function stopAuto() {
+      if (autoTimer) { window.clearInterval(autoTimer); autoTimer = null; }
+      resetProgress();
+    }
     function startAuto() {
       if (reduceMotion || slides.length < 2) return;
       stopAuto();
-      autoTimer = window.setInterval(function () { showSlide(slideIndex + 1); }, AUTOPLAY);
+      startProgress();
+      autoTimer = window.setInterval(function () {
+        showSlide(slideIndex + 1);
+        startProgress();
+      }, AUTOPLAY);
     }
     function refreshSlides() {
       stopAuto();
@@ -405,11 +426,11 @@
       startAuto();
     }
 
-    for (var di = 0; di < allDots.length; di++) {
+    for (var di = 0; di < allIndicators.length; di++) {
       (function (n) {
-        allDots[n].addEventListener('click', function () {
-          var visibleDots = visibleItems(allDots);
-          showSlide(visibleDots.indexOf(allDots[n]));
+        allIndicators[n].addEventListener('click', function () {
+          var visibleIndicators = visibleItems(allIndicators);
+          showSlide(visibleIndicators.indexOf(allIndicators[n]));
           startAuto();
         });
       })(di);

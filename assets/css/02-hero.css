@@ -215,7 +215,7 @@
 .heroA-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: clamp(22px, 3vw, 30px); }
 
 /* ---------- hero carousel ----------
-   Слайды стоят в горизонтальной ленте; main.js перемещает её по таймеру и точкам. */
+   Слайды стоят в горизонтальной ленте; main.js перемещает её по таймеру и индикаторам. */
 .hero-carousel { position: relative; overflow: hidden; touch-action: pan-y; }
 .hero-slides {
   display: flex;
@@ -228,7 +228,7 @@
   min-width: 0;
 }
 .hero-slide[hidden],
-.hero-dot[hidden],
+.hero-indicator[hidden],
 .no-js [data-ny-home-campaign] { display: none !important; }
 
 /* the Mother's Day cover is a different crop: keep the cake centred */
@@ -261,7 +261,7 @@
   white-space: nowrap;
 }
 
-.hero-dots {
+.hero-indicators {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -269,42 +269,53 @@
   z-index: 5;
   display: flex;
   justify-content: center;
-  gap: 4px;
+  gap: 8px;
   margin: 0;
 }
-.no-js .hero-dots { display: none; }
-.hero-dot {
+.no-js .hero-indicators { display: none; }
+.hero-indicator {
   position: relative;
-  width: 28px;
+  flex: 0 0 clamp(52px, 6vw, 72px);
+  width: clamp(52px, 6vw, 72px);
   height: 28px;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
 }
-.hero-dot::before {
+.hero-indicator::before,
+.hero-indicator::after {
   content: "";
   position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1px solid rgba(31, 26, 23, .35);
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  transform: translateY(-50%);
+}
+.hero-indicator::before {
   background: rgba(255, 254, 252, .6);
   box-shadow: 0 1px 3px rgba(31, 26, 23, .25);
-  transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
 }
-.hero-dot:hover::before { border-color: var(--orange); transform: scale(1.2); }
-.hero-dot.is-active::before { background: var(--orange); border-color: var(--orange); }
+.hero-indicator::after {
+  background: var(--brown);
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left center;
+}
+.hero-indicator.is-running::after {
+  transition: transform var(--carousel-duration, 6500ms) linear;
+  transform: translateY(-50%) scaleX(1);
+}
+.hero-indicator:hover::before { background: rgba(255, 254, 252, .9); }
 
 @media (max-width: 900px) {
-  .hero-dots { top: calc(68.75vw - 44px); }
+  .hero-indicators { top: calc(68.75vw - 44px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-slides { transition: none; }
-  .hero-dot::before { transition: none; }
+  .hero-indicator::after { transition: none; }
 }
 
 

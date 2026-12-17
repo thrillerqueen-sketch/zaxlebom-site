@@ -202,7 +202,7 @@
 .ny-header-order-panel .ny-call-options { padding-bottom: 10px; }
 
 .ny [hidden] { display: none !important; }
-.hero-slide[hidden], .hero-dot[hidden] { display: none !important; }
+.hero-slide[hidden], .hero-indicator[hidden] { display: none !important; }
 
 .ny .footer-brand {
   width: max-content;
