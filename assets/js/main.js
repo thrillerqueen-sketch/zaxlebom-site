@@ -475,4 +475,29 @@
       revealObserver.observe(revealEls[ri]);
     }
   }
+
+  var careerPhotoImages = doc.querySelectorAll('.career-photo img');
+  if (careerPhotoImages.length) {
+    var careerPhotoScaleQueued = false;
+    var reducePhotoMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var updateCareerPhotoScales = function () {
+      careerPhotoScaleQueued = false;
+      var viewportHeight = window.innerHeight;
+      for (var photoIndex = 0; photoIndex < careerPhotoImages.length; photoIndex++) {
+        var frame = careerPhotoImages[photoIndex].parentElement.getBoundingClientRect();
+        var progress = (viewportHeight - frame.top) / (viewportHeight + frame.height);
+        progress = Math.max(0, Math.min(1, progress));
+        var scale = reducePhotoMotion ? 1 : 1 + .05 * Math.sin(Math.PI * progress);
+        careerPhotoImages[photoIndex].style.setProperty('--career-scroll-scale', scale.toFixed(3));
+      }
+    };
+    var scheduleCareerPhotoScales = function () {
+      if (careerPhotoScaleQueued) return;
+      careerPhotoScaleQueued = true;
+      window.requestAnimationFrame(updateCareerPhotoScales);
+    };
+    scheduleCareerPhotoScales();
+    window.addEventListener('scroll', scheduleCareerPhotoScales, { passive: true });
+    window.addEventListener('resize', scheduleCareerPhotoScales, { passive: true });
+  }
 })();
